@@ -65,6 +65,8 @@
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "preferredNotifChannel": "notifications_disabled",
+  "remoteControlAtStartup": true,
+  "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
     "environment": [
@@ -95,6 +97,5 @@
       "no routine under <user>/ prefix qualifiers found"
     ]
   },
-  "agentPushNotifEnabled": true,
-  "remoteControlAtStartup": true
+  "skipWorkflowUsageWarning": true
 }
