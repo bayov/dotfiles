@@ -22,6 +22,12 @@ apply. These rules are for PR comments in particular.
 - No "Nit:" prefix, no severity tags, no "Can we ...?" softeners, no list of
   every place it happens.
 - One to three sentences. A quote block plus a line or two at most.
+- When the ask is clear, the ask is the whole comment ("Make sure we also ...").
+  Leave out the example and the how-to. The author knows how to add a field to
+  a logger.
+- For a design question, ask it and then offer the fix loosely ("Maybe we ...").
+  Don't list the consequences (rollout, scale-up, restarts). The question
+  already implies them.
 
 ## Before and after
 
@@ -92,3 +98,29 @@ Mine (moved to a line that still says "Mark"):
 > Do we use Mark or Flag? Above you changed some "Mark" to be "Flag", etc. Maybe
 > using single consistent term would be better, unless we have real different
 > actions (Flag & Mark)?
+
+Draft:
+
+> Should a regional control plane being down block the firewall from starting?
+> With this, if `eu` fails its initial sync, new pods (rollout, scale-up,
+> restarts) can't come up even for default tenants. Maybe only gate startup on
+> the default control plane and keep retrying the others in the background
+> (their tenants just stay not ready meanwhile)?
+
+Mine:
+
+> Do we block startup if any control-plane is down? Maybe simpler for now maybe
+> think about it. Maybe we gate only on the default control plane for the dp (if
+> dp has a default)
+
+Draft:
+
+> Worth putting the control plane on the logs too, not only on metrics. With a
+> stream per control plane subscribing to the same config types, lines like
+> "subscribe stream ended; reconnecting" look the same for default and eu. A
+> per-client `slog.With("control_plane", ...)` set here next to `metricAttrs`
+> would cover it.
+
+Mine:
+
+> Make sure we also specify control plane in logs, not only metrics.
