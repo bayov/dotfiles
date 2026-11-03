@@ -14,7 +14,18 @@
     "edit_predictions": { "provider": "copilot" },
     "when_closing_with_no_tabs": "close_window",
     "diff_view_style": "unified",
-    "terminal": { "font_size": 12.5, "scroll_multiplier": 1.0, "detect_venv": "off" },
+    "terminal": {
+        "font_size": 12.5,
+        "scroll_multiplier": 1.0,
+        // We don't let Zed activate the project's .venv in new terminals.
+        //
+        // Zed runs on Windows (zed.exe), so it picks `activate.ps1` even though
+        // the terminal runs fish inside WSL. Fish fails to parse that script
+        // and Zed then runs `clear`, so the error only flashes on screen and the
+        // venv never gets activated. We don't need it anyway, because the
+        // pybayov aliases go through `uv run`.
+        "detect_venv": "off"
+    },
     "agent_servers": {
         "claude-acp": {
             "type": "registry",
