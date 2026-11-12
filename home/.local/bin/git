@@ -2,8 +2,7 @@
 # Block `git` inside jj repos when invoked by Claude Code, but allow it when
 # jj itself shells out to git (e.g. `jj git fetch`) or when `go` stamps VCS
 # info during build/test. Decision is based on the nearest ancestor process:
-# if it's `claude`, block; if it's `jj` or `go`, allow. Git started by claude
-# itself (its direct parent) is allowed too.
+# if it's `claude`, block; if it's `jj` or `go`, allow.
 # Interactive shells and scripts are unaffected.
 set -eu
 
@@ -15,15 +14,6 @@ strip_self() {
 
 # Walk the parent chain; print the first relevant ancestor name or empty.
 nearest_relevant_ancestor() {
-	# Claude Code itself runs git directly, with no shell in between, like when
-	# `claude --cloud` bundles the checkout to upload it. An agent's commands
-	# always go through a shell first, so a direct claude parent is never an
-	# agent, and we let it through.
-	parent=$(ps -o comm= -p "$PPID" 2>/dev/null || true)
-	if [ "${parent##*/}" = claude ]; then
-		return
-	fi
-
 	pid=$PPID
 	i=0
 	while [ "$i" -lt 20 ] && [ -n "$pid" ] && [ "$pid" != 0 ] && [ "$pid" != 1 ]; do
