@@ -29,8 +29,6 @@ It does this:
 - points `vcs/ops` at `git/`
 - installs `gh` and `pup` from their GitHub releases, checksum checked
 - runs `agent-doctor --where cloud`, which only reports
-- sets up repos with deploy keys from `DEPLOY_REPOS` (see below), so sessions
-  can push to them
 
 It links only agent files, because the VM has its own shell setup.
 
@@ -57,19 +55,10 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
   be blocked (404). `/web-setup` (send your `gh` login instead) only exists
   when the org turned on Quick setup. Without either, use
   `claude --remote-control` to drive a local session from claude.ai.
-- **Repos the app can't reach or push to:** use a deploy key per repo (an SSH
-  key for that one repo):
-  1. `ssh-keygen -t ed25519 -N '' -f key`, then add `key.pub` to the repo with
-     write access (repo Settings > Deploy keys, or
-     `gh api repos/<owner>/<repo>/keys -f title=claude-cloud -f key="$(cat key.pub)" -F read_only=false`).
-  2. Env vars: `DEPLOY_REPOS="<owner>/<repo> ..."`, and per repo
-     `DEPLOY_KEY_B64_<REPO>` (repo name upper case) with the private key in
-     base64 on one line. Copy it with `base64 < key | tr -d '\n' | pbcopy` so it
-     never shows on screen.
-  3. The bootstrap clones each to `~/<repo>`, or switches an existing clone
-     (like `~/dotfiles`) to the key, so pushes work.
-  - Env vars aren't secret, so any session can read the keys. Each works for one
-    repo only. Revoke in the repo's Settings > Deploy keys.
+- **No SSH:** outbound traffic goes through an HTTPS proxy, and GitHub's SSH
+  port is blocked even with Full network. So deploy keys can't reach repos the
+  app doesn't cover. Don't tunnel SSH over port 443: it gets around the proxy
+  that limits sessions to their approved repos.
 - **Network:** Full (our choice, so no domain list to keep up). Limited with
   "Allow package managers" also works: its default list already has GitHub,
   including release downloads, and `api.datadoghq.com` would need adding.

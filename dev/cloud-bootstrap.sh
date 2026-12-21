@@ -53,66 +53,6 @@ link "$DOTFILES/home/.agents/skills" "$HOME/.claude/skills"
 # config, and our local config.toml carries local paths and local-only hooks.
 link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md"
 
-# Repos the cloud's GitHub integration can't reach or can't push to (for
-# example one on a company-managed account where the Claude app can't be
-# installed, or one on a personal account). We use them over SSH, each with a
-# deploy key that works for that one repo only.
-#
-# DEPLOY_REPOS is a space-separated list of "owner/name". Each repo's private
-# key, in base64 on one line (environment variables can't hold newlines), is in
-# DEPLOY_KEY_B64_<NAME>, where NAME is the repo name in upper case with any
-# other character as "_" (notes -> DEPLOY_KEY_B64_NOTES). Each repo goes to
-# ~/<name>. When it's already there (like ~/dotfiles, cloned read-only by the
-# setup script), we switch its remote to the deploy key so pushes work.
-use_deploy_repo() {
-	local repo=$1 key_b64=$2 name dir key alias
-	name="${repo##*/}"
-	dir="$HOME/$name"
-	key="$HOME/.ssh/deploy_$name"
-	alias="github-deploy-$name"
-	# Check before touching the repo, so a failure leaves its remote as it was.
-	command -v ssh >/dev/null 2>&1 || return 1
-	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-	printf '%s' "$key_b64" | base64 -d >"$key" || return 1
-	chmod 600 "$key"
-	grep -q "^github.com ssh-ed25519" "$HOME/.ssh/known_hosts" 2>/dev/null ||
-		ssh-keyscan -t ed25519 github.com >>"$HOME/.ssh/known_hosts" 2>/dev/null
-	grep -q "^Host $alias\$" "$HOME/.ssh/config" 2>/dev/null ||
-		cat >>"$HOME/.ssh/config" <<-EOF_SSH
-			Host $alias
-			  HostName github.com
-			  User git
-			  IdentityFile $key
-			  IdentitiesOnly yes
-		EOF_SSH
-	if [ -d "$dir/.git" ]; then
-		git -C "$dir" remote set-url origin "git@$alias:$repo.git" || return 1
-		if [ "$(git -C "$dir" rev-parse --is-shallow-repository)" = true ]; then
-			git -C "$dir" fetch --unshallow origin || return 1
-		fi
-		git -C "$dir" pull --ff-only || return 1
-	else
-		git clone "git@$alias:$repo.git" "$dir" || return 1
-	fi
-	DEPLOY_CLONES="$DEPLOY_CLONES $dir"
-	log "$repo ready at $dir, push enabled"
-}
-
-DEPLOY_CLONES=""
-# The cloud image may not have an SSH client, which the deploy keys need.
-if [ -n "${DEPLOY_REPOS:-}" ] && ! command -v ssh >/dev/null 2>&1; then
-	{ apt-get update -qq && apt-get install -y -qq openssh-client; } >/dev/null 2>&1 &&
-		log "installed openssh-client" || log "failed to install openssh-client"
-fi
-for repo in ${DEPLOY_REPOS:-}; do
-	var="DEPLOY_KEY_B64_$(printf '%s' "${repo##*/}" | tr '[:lower:]' '[:upper:]' | tr -c 'A-Z0-9\n' '_')"
-	if [ -z "${!var:-}" ]; then
-		log "no $var set, skipping $repo"
-		continue
-	fi
-	use_deploy_repo "$repo" "${!var}" || log "failed to set up $repo"
-done
-
 # Personal skills inside each repo, for agents that only read repo skills.
 link_repo_skills() {
 	local repo=$1 dir skill name
@@ -154,9 +94,6 @@ if [ $# -eq 0 ]; then
 		case " $* " in *" $top "*) ;; *) set -- "$@" "$top" ;; esac
 	fi
 fi
-for dir in $DEPLOY_CLONES; do
-	[ "$(cd "$dir" && pwd -P)" != "$DOTFILES" ] && set -- "$@" "$dir"
-done
 for repo in "$@"; do
 	link_repo_skills "$(cd "$repo" && pwd -P)" || log "failed to link skills into $repo"
 done

@@ -24,13 +24,29 @@ All paths are in `~/dotfiles`.
 
 ## Making a change
 
+Do as much as you can yourself, and test it yourself. Hand the user only what
+needs them.
+
 1. Edit `config/agents.toml` first, so it says what the agent should get.
-2. Make the real change in the agent's settings, or tell the user the UI step
-   when it lives in an app (claude.ai connectors, cloud environments, Cursor
-   rules).
+2. Make the real change:
+   - Local settings files: edit them directly.
+   - Settings that live in a web app (claude.ai cloud environments, connectors,
+     chatgpt.com/codex, GitHub app installs): drive the browser with Claude in
+     Chrome (load the `claude-in-chrome` skill). Read the page, make the change,
+     and screenshot the result.
+   - Test cloud setups by starting or using a cloud session in the browser,
+     sending it the check prompt, and reading its answer.
+   - Before you change a setting in a web app, tell the user what you'll change,
+     and wait for a yes.
 3. Run `python3 ~/dotfiles/dev/agent-doctor.py` and fix what it reports.
 4. When you learned a new vendor fact, update the matching file below.
-5. The user commits dotfiles with `/cm`. Never commit yourself.
+5. Commit and push dotfiles when the user has said to do that proactively.
+   Otherwise they run `/cm`.
+
+Leave these to the user: logging in, approving permission or OAuth prompts,
+and typing any secret (API keys, tokens, private keys). For a secret, put it in
+their clipboard (`pbcopy`) without printing it, and tell them where to paste
+it.
 
 ## Checklist for a new agent
 
