@@ -40,8 +40,9 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 ### Environment (claude.ai/code)
 
 - **Repos:** pick them in the repo selector. A session can have several.
-- **Network:** Limited, with "Allow package managers" checked. The default list
-  already has GitHub, including release downloads.
+- **Network:** Full (our choice, so no domain list to keep up). Limited with
+  "Allow package managers" also works: its default list already has GitHub,
+  including release downloads, and `api.datadoghq.com` would need adding.
 - **GitHub:** through a proxy, for the repos attached to the session.
   Cloning an unattached repo (even public) may fail, so attach it if
   `git clone` is refused. `gh` is preinstalled and needs no login.
