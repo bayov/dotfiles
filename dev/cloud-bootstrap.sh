@@ -5,7 +5,12 @@
 # Run it from the cloud environment's setup script:
 #
 #   git clone --depth 1 https://github.com/bayov/dotfiles ~/dotfiles
-#   ~/dotfiles/dev/cloud-bootstrap.sh
+#   ~/dotfiles/dev/cloud-bootstrap.sh [repo dir...]
+#
+# Claude Code cloud doesn't read ~/.claude/skills, only the repo's own skills
+# folder. So we also link each personal skill into the skills folder of every
+# repo dir given (default: the current dir when it's a git repo), and hide the
+# links from `git status` through .git/info/exclude.
 #
 # We link only the agent files, not all of home/. The VM already has its own
 # ~/.bashrc and friends, and our fish/starship setup isn't installed there, so
@@ -42,6 +47,44 @@ link "$DOTFILES/home/.agents/skills" "$HOME/.claude/skills"
 # Only AGENTS.md: the VM's ~/.codex may already hold Codex's own login and
 # config, and our local config.toml carries local paths and local-only hooks.
 link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md"
+
+# Personal skills inside each repo, for agents that only read repo skills.
+link_repo_skills() {
+	local repo=$1 dir skill name
+	[ -d "$repo/.git" ] || {
+		log "$repo is not a git repo, skipping repo skills"
+		return
+	}
+	# Use the folder `.claude/skills` really points at (haka links it to
+	# .agents/skills), so Codex sees the same links.
+	if [ -e "$repo/.claude/skills" ]; then
+		dir="$(cd "$repo/.claude/skills" && pwd -P)"
+	elif [ -d "$repo/.agents/skills" ]; then
+		dir="$(cd "$repo/.agents/skills" && pwd -P)"
+	else
+		dir="$repo/.claude/skills"
+		mkdir -p "$dir"
+	fi
+	for skill in "$DOTFILES"/home/.agents/skills/*/; do
+		name="$(basename "$skill")"
+		[ -f "$skill/SKILL.md" ] || continue
+		if [ -e "$dir/$name" ] && [ ! -L "$dir/$name" ]; then
+			log "$dir/$name exists in the repo, keeping the repo's version"
+			continue
+		fi
+		ln -sfn "${skill%/}" "$dir/$name"
+		grep -qxF "/${dir#"$repo"/}/$name" "$repo/.git/info/exclude" 2>/dev/null ||
+			echo "/${dir#"$repo"/}/$name" >>"$repo/.git/info/exclude"
+	done
+	log "linked personal skills into $dir"
+}
+
+if [ $# -eq 0 ] && git rev-parse --show-toplevel >/dev/null 2>&1; then
+	set -- "$(git rev-parse --show-toplevel)"
+fi
+for repo in "$@"; do
+	link_repo_skills "$(cd "$repo" && pwd -P)"
+done
 
 # CLIs from their GitHub releases, checked against the release checksums. We
 # install to /usr/local/bin when we can, because agent sessions may not have

@@ -6,7 +6,7 @@
 # edits stay safe until we copy them here.
 #
 # Paths are relative to the dotfiles root unless they start with "~".
-# Why we picked each item, and vendor facts: [[agent-setup]] in the notes vault.
+# How to change it, and vendor facts: home/.agents/skills/agent-setup.
 
 [policy]
 # Agents allowed to connect to the Cato Slack workspace. Claude was confirmed
@@ -103,6 +103,8 @@ product = "claude"
 where = "cloud"
 role = "worker"
 instructions = ["~/.claude/CLAUDE.md"]
+# Claude cloud doesn't read ~/.claude/skills. The bootstrap also links personal
+# skills into each repo's skills folder, which is what the session reads.
 skills = ["~/.claude/skills"]
 vcs = "git"
 plugins = []
