@@ -14,7 +14,7 @@ always go through PRs (see the `vcs` skill), so never run this there.
 Allowed repos, by origin remote:
 
 - `bayov/dotfiles`
-- `hxhagai/notes`
+- `hagai-akibayov_catonian/notes`
 
 Check origin per [Repo owner and name](../vcs/ops/basics.md#repo-owner-and-name).
 
