@@ -17,6 +17,10 @@
 # Machine profile marker (consumed by pybayov.machine)
 .machine-profile
 
+# Agent VCS marker ("jj" or "git") and the vcs skill link it picks
+.agent-vcs
+home/.agents/skills/vcs/ops
+
 # OS
 .DS_Store
 Thumbs.db

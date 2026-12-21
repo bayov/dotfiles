@@ -11,7 +11,7 @@ awaited: see [Codex reviews](codex-reviews.md).
 
 ## 1. Resolve repo
 
-Resolve owner/repo per [Repo owner and name](SKILL.md#repo-owner-and-name).
+Resolve owner/repo per [Repo owner and name](basics.md#repo-owner-and-name).
 `$OWNER`/`$REPO` in the snippets are placeholders.
 
 ## 2. Determine PR number
@@ -179,9 +179,9 @@ is its own blocker, handled independently (below).
 After all code fixes are in the working copy:
 
 1. Run the pre-PR checks scoped to each service touched
-   ([Before opening or updating a PR](SKILL.md#before-opening-or-updating-a-pr)).
+   ([Before opening or updating a PR](../SKILL.md#before-opening-or-updating-a-pr)).
    Stop and surface failures; don't push past a red pre-commit.
-2. Describe the fix commit ([Commit description](SKILL.md#commit-description)),
+2. Describe the fix commit ([Commit description](../SKILL.md#commit-description)),
    then push — fast-forward per [update-pr.md](update-pr.md) (or the
    already-done force-push if §3 rebased).
 3. **Once pushed** (no CI wait): resolve fixed/dismissed **codex** threads (§6
@@ -208,8 +208,8 @@ Applies to **human** review threads only — codex threads are closed per §6 st
 
 ### Reply conventions
 
-Follows the shared [Conventions](SKILL.md#conventions) (no LLMisms, no
-em-dashes) and the [PR body](SKILL.md#pr-title--body) spirit. A reply states
+Follows the shared [Conventions](../SKILL.md#conventions) (no LLMisms, no
+em-dashes) and the [PR body](../SKILL.md#pr-title--body) spirit. A reply states
 what changed (and where) or answers the question. One read, done.
 
 - **Every reply you write starts with the literal prefix `**[Written by

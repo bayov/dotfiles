@@ -32,27 +32,10 @@ myself, in words I would use.
 Work in a scratch dir (`$SCRATCH`). Save everything there so subagents read
 files and not tool output.
 
-- `gh pr view` with title, body, author, base, head SHA, files and commits.
-- `gh pr diff` into `$SCRATCH/diff.patch`.
-- All existing review threads, from bots and humans, with replies and resolved
-  state (GraphQL `reviewThreads`, as in `../jj/fix-pr.md` §5), into
-  `$SCRATCH/threads.json`. Note what was already raised, what the author fixed,
-  and what they declined and why.
-- A local checkout of the PR head, so agents can grep without burning the GitHub
-  API rate limit (one auditor ran out of it once):
-
-  ```bash
-  git clone --filter=blob:none --no-checkout --depth 1 \
-    https://github.com/$OWNER/$REPO "$SCRATCH/repo"
-  git -C "$SCRATCH/repo" fetch --depth 1 --filter=blob:none origin \
-    "pull/$PR/head:pr-head" "$BASE:base"
-  git -C "$SCRATCH/repo" sparse-checkout set <package roots of changed files>
-  git -C "$SCRATCH/repo" checkout pr-head
-  ```
-
-  `git show base:<path>` gives the base version. GitHub code search only indexes
-  the default branch, so it can't see the PR.
-
+- Follow [Gather PR context](../vcs/ops/review.md) for PR metadata,
+  `$SCRATCH/diff.patch`, `$SCRATCH/threads.json` and `$SCRATCH/repo`.
+  Note what reviewers already raised, what the author fixed and what they
+  declined and why.
 - When the PR calls a service that lives in a repo I have locally (for example
   the haka BFF), note its path. Auditors can check the backend contract there.
 
@@ -122,11 +105,11 @@ Follow `voice.md`.
   diff hunk, and that line must hold what the comment talks about. Pick the line
   where the comment reads naturally. For "you changed Mark to Flag above", that
   is a line that still says "Mark".
-- Use the posting mechanics in `../jj/fix-pr.md` ("Posting mechanics"): reuse an
-  existing pending review, never send `event`, pipe JSON with `--input -`. Don't
-  add the `[Written by Claude]` prefix. These are my comments.
-- A comment on an existing thread goes in as a pending reply with the GraphQL
-  flow there, not as a new top-level comment.
+- Follow [Posting mechanics](../vcs/ops/fix-pr.md#posting-mechanics).
+  Keep existing pending comments intact. Don't add the `[Written by Claude]`
+  prefix. These are my comments.
+- On an existing thread, draft a reply. If the workflow can't save it as
+  pending, include it in my report. Never publish it or start a new thread.
 - Leave the review body empty. Anything that doesn't fit on a diff line goes
   into the report to me, not on the PR.
 - Never submit, approve or request changes. I do that.
@@ -187,8 +170,8 @@ Run with `calibrate <pr>` after I submit a review that this skill drafted.
 1. Read the draft record from
    `~/.cache/bayov-code-review/<owner>_<repo>_<pr>.json`. If it's missing, ask
    me for the draft text.
-2. Fetch what I submitted on that PR: my review comments (`pulls/$PR/comments`)
-   and my review bodies.
+2. Fetch my submitted comments and review bodies per
+   [Calibrate](../vcs/ops/review.md#calibrate).
 3. Match each draft comment to a submitted one by path and nearby line. Sort
    each into kept as is, rephrased, dropped, or added by me.
 4. Update the files:

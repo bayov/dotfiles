@@ -3,7 +3,7 @@
 Fetch latest trunk and rebase every local commit ahead of it onto new trunk — PR
 bookmarks and unpushed bookmarkless work. Bookmarkless commits rebase but aren't
 pushed/retargeted (no PR). Rebasing rewrites pushed commits, so the push
-force-updates ([Pushing](SKILL.md#pushing)). Resolve conflicts by default (§7).
+force-updates ([Pushing](basics.md#pushing)). Resolve conflicts by default (§7).
 
 `trunk()` resolves the trunk bookmark.
 
@@ -44,7 +44,7 @@ Non-root bookmarks keep their bases (the chain moved together).
 On a **native GitHub stack** (haka) GitHub retargets the new bottom itself as
 PRs land, so there is nothing to retarget here. Its server-side rebase moves the
 remote bookmarks, so after §1's fetch adopt the remote heads rather than
-re-pushing local ones ([Stacked PR Guidelines](stacked-pr-guidelines.md) §5).
+re-pushing local ones ([Stacked PR Guidelines](stack.md) §5).
 
 ## 5. Push
 

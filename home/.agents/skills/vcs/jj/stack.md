@@ -27,7 +27,7 @@ The CLI extension: `gh stack --version`, install with
 in play: `gh stack link`, `gh stack merge`, and the REST endpoints under
 `repos/$OWNER/$REPO/stacks`. Never run `gh stack init` / `add` / `submit` /
 `push` / `sync` / `rebase` / `checkout` / `modify` / `switch` in a jj repo -
-bookmarks, pushes, and rebases stay with jj ([SKILL.md](SKILL.md#pushing),
+bookmarks, pushes, and rebases stay with jj ([basics.md](basics.md#pushing),
 [rebase.md](rebase.md), [sync.md](sync.md)).
 
 ## 2. Create or extend a stack
@@ -94,7 +94,7 @@ gh stack link {pr} {pr} {pr} --base "$TRUNK"
 ## 3. PR descriptions
 
 No `### PR Stack` section, no `---` rule for it. Body rules are unchanged
-([Conventions](SKILL.md#pr-title--body)); inline references to sibling PRs
+([Conventions](../SKILL.md#pr-title--body)); inline references to sibling PRs
 ("uses API introduced in #15053") are still fine.
 
 If a PR in the stack still carries a hand-written `### PR Stack` section from

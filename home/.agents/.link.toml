@@ -1,0 +1,15 @@
+# Link the whole directory, as before.
+[[link]]
+
+# The vcs skill reads its commands from `ops/`, which points at jj/ or git/
+# depending on the `.agent-vcs` marker (see dev/link.tags.toml). After changing
+# the marker, run `dev/link.py --force` to re-point it.
+[[link]]
+src = "skills/vcs/jj"
+dst = "~/.agents/skills/vcs/ops"
+tags = ["vcs-jj"]
+
+[[link]]
+src = "skills/vcs/git"
+dst = "~/.agents/skills/vcs/ops"
+tags = ["vcs-git"]

@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Commit and push to main
 
 For my personal repos, where I push straight to `main` without a PR. Work repos
-always go through PRs (see the `jj` skill), so never run this there.
+always go through PRs (see the `vcs` skill), so never run this there.
 
 ## 1. Check the repo
 
@@ -16,19 +16,14 @@ Allowed repos, by origin remote:
 - `bayov/dotfiles`
 - `hxhagai/notes`
 
-```bash
-jj git remote list | awk '$1=="origin"{print $2}'
-```
+Check origin per [Repo owner and name](../vcs/ops/basics.md#repo-owner-and-name).
 
 When the origin is anything else, stop and ask me before going further. Don't
 add a repo to this list on your own.
 
 ## 2. Pick what goes in
 
-```bash
-jj status
-jj log -r 'trunk()..@' --no-graph
-```
+Check status and local commits per [Inspect](../vcs/ops/basics.md#inspect).
 
 - When I name files or a topic ("cm the config edits"), commit only those
   paths. Everything else stays in the working copy.
@@ -37,27 +32,17 @@ jj log -r 'trunk()..@' --no-graph
   huge generated dirs). Ask me about those instead of committing them.
 - When the changes are clearly unrelated to each other, make one commit per
   topic.
-- Earlier local commits in `trunk()..@` get pushed too, so mention them.
+- Earlier local commits ahead of trunk get pushed too, so mention them.
 
 ## 3. Write the message
 
-Match the style of recent commits in the same repo:
-
-```bash
-jj log -r '::trunk()' -n 15 --no-graph -T 'description.first_line() ++ "\n"'
-```
+Match the last 15 trunk subjects per [Inspect](../vcs/ops/basics.md#inspect).
 
 One line, imperative, 72 chars or less, plain ASCII (no em dashes).
 
 ## 4. Commit and push
 
-```bash
-jj commit <paths...> -m "<message>"   # leave out <paths> to commit everything
-jj git fetch
-jj rebase -b @- -d 'main@origin'      # only when main@origin moved past our base
-jj bookmark set main -r @-
-jj git push -b main
-```
+Follow [Commit and push to main](../vcs/ops/cm.md) for the selected paths.
 
 The push must be a fast-forward. When it's rejected, or the rebase has
 conflicts, stop and tell me. Never force-push.

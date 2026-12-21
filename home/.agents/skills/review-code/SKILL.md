@@ -8,32 +8,27 @@ effort: high
 ---
 
 Produce a code review of the current change, dispatching specialist subagents in
-parallel — each with a focused lens — and consolidating their findings into a
+parallel, each with a focused lens, and consolidating their findings into a
 single ranked list of review comments.
 
 ## Input
 
-Determine the diff to review:
-
-- If the argument contains `pr <number>`: fetch via `gh pr diff <number>` and
-  use that.
-- If the argument contains `range <revset>`: use the given jj revset.
-- Otherwise (default): identify the bookmark at or near `@` and use its commits
-  vs `trunk()`. If no bookmark exists yet, fall back to `trunk()..@`.
+Use [Inspect](../vcs/ops/basics.md#inspect) to get the diff for
+`pr <number>`, `range <revset>` or the current change by default.
 
 Determine explicit axes (if any):
 
 - If the argument contains `axis <name>[,<name>...]` (e.g. `axis security`,
   `axis security,tests`): parse the comma-separated list as the **explicit axis
-  set**. Expand any sub-axis names (e.g. `conventions/python`) literally; expand
+  set**. Expand any sub-axis names (e.g. `conventions/python`) literally. Expand
   a parent name (e.g. `conventions`) to include its sub-axes.
-- Store the explicit axis set; it overrides the trigger filter and judgment gate
+- Store the explicit axis set. It overrides the trigger filter and judgment gate
   in steps 1–2 below.
 
 ## Axes and dispatch triggers
 
 Each axis lives in its own file under this skill's directory. The dispatcher
-reads axis files but never executes them itself — they are subagent prompts.
+reads axis files but never executes them itself. They are subagent prompts.
 **Do not read an axis file until its trigger conditions are met and it is about
 to be dispatched.** Trigger decisions use only the descriptions below.
 
@@ -96,13 +91,13 @@ Runs when any diff path matches: `**/package.json`, `**/package-lock.json`,
 
 ### 1. Mechanical trigger filter
 
-**If an explicit axis set was provided**, skip this step entirely — all named
+**If an explicit axis set was provided**, skip this step entirely. All named
 axes are candidates by definition. Jump to step 2.
 
 Otherwise:
 
-1. Compute the changed-file list and the changed content. For a PR, use
-   `gh pr diff`; otherwise use `jj diff --name-only`.
+1. Compute the changed-file list and the changed content. Follow
+   [Inspect](../vcs/ops/basics.md#inspect) for the selected range.
 2. For each axis in the sections above, apply its trigger rule:
    - `always` → candidate if at least one code file changed.
    - `path matches` → candidate if any diff path matches any listed glob.
@@ -112,12 +107,12 @@ Otherwise:
 
 ### 2. LLM judgment gate
 
-**If an explicit axis set was provided**, skip the judgment gate — run all named
+**If an explicit axis set was provided**, skip the judgment gate. Run all named
 axes unconditionally. Print:
 
 ```
 Running (explicit):  <comma-separated explicit axes>
-Skipping:            (none — explicit axes override filtering)
+Skipping:            (none - explicit axes override filtering)
 ```
 
 Otherwise, you hold the dispatcher's context. For each candidate axis:
@@ -133,24 +128,24 @@ Print the decision before fanning out:
 
 ```
 Running:   security, tests, production, conventions, conventions/python, observability
-Skipping:  dependencies (only a dev-dep patch bump; no transitive risk)
+Skipping:  dependencies (only a dev-dep patch bump, no transitive risk)
 ```
 
 ### 3. Parallel subagent fan-out
 
 Read each axis file **only now**, only for axes that will run. Do not read any
-axis file before this step; do not read files for axes that were filtered out.
+axis file before this step. Do not read files for axes that were filtered out.
 
 For each axis to run, spawn one `Agent` with:
 
-- `subagent_type: "Explore"` — review subagents must not edit code.
+- `subagent_type: "Explore"` - review subagents must not edit code.
 - `description`: e.g. `"Security review of current diff"`.
 - `prompt`: a self-contained brief composed of:
   1. The axis file's full content (so the subagent has its lens and severity
      calibration).
   2. The diff (or the path/PR identifier and instructions to fetch it).
   3. The output schema (see below).
-  4. The explicit instruction: do not edit any files; report findings only.
+  4. The explicit instruction: do not edit any files. Report findings only.
 
 Send all subagent tool calls in a single message to maximize parallelism.
 
@@ -182,8 +177,8 @@ You receive N findings lists from the subagents. Produce the final review:
 
 1. **Dedupe semantically.** Group findings that describe the same underlying
    issue, even when they cite different files/lines or use different vocabulary.
-   Use judgment: same root cause = one comment. When in doubt, keep separate;
-   over-merging is worse than under-merging.
+   Use judgment: same root cause = one comment. When in doubt, keep separate.
+   Over-merging is worse than under-merging.
 2. **Merge each group** into one comment:
    - `severity`: max across the group (critical > major > minor).
    - `detected_by`: union of axes from the group.
@@ -206,7 +201,7 @@ review-code on <diff-identifier>
 Ran:     <comma-separated axes that fanned out>
 Skipped: <axes filtered out, with reason>
 
-<N> comments — <C> critical, <M> major, <m> minor
+<N> comments - <C> critical, <M> major, <m> minor
 ```
 
 Then each finding as a comment block:
@@ -233,10 +228,9 @@ No findings. <N> axes ran clean.
 - Do not read axis files before step 3. Trigger decisions in steps 1–2 use only
   the trigger descriptions in this file. Read an axis file only when building
   its subagent prompt, and only if that axis will run.
-- Do not edit code. Subagents use `Explore`; the dispatcher should never call
+- Do not edit code. Subagents use `Explore`. The dispatcher should never call
   Write/Edit either.
-- Do not post comments to the PR (no `gh pr review`, no `gh api`). Local output
-  only.
+- Do not post comments to the PR. Local output only.
 - Do not run subagents serially when they could run in parallel. Send all
   `Agent` tool calls in one message in step 3.
 - Do not invent findings to fill out the report. An axis returning an empty list

@@ -14,11 +14,11 @@ The new PR must be tied to a Linear issue. Identify the issue ID:
 1. **User supplied an issue ID** (e.g. `HS-10349`) → use it.
 2. **`.task-reference` exists at repo root** → resolve the Linear issue ID by
    running
-   `~/dotfiles/home/.agents/skills/jj/scripts/resolve-task-reference.sh`. If
+   `~/.agents/skills/vcs/scripts/resolve-task-reference.sh`. If
    `.task-reference` exists but resolving fails, stop and ask the user to
    `/linear-sync` first.
 3. **Otherwise** → create a new Linear issue:
-   `~/dotfiles/home/.agents/skills/jj/scripts/create-issue.sh "{title}" "{team}"`.
+   `~/.agents/skills/vcs/scripts/create-issue.sh "{title}" "{team}"`.
    It prints the new issue identifier (e.g. `HS-1234`). Pick `{team}` per
    [Team routing](#team-routing).
 
@@ -69,14 +69,14 @@ both attempts fail.
 If the relevant local changes/commits sit cleanly on top of `trunk()`, then the
 base is `trunk()`. If they sit on top of another PR bookmark, the base is the
 bookmarked PR, which will make the new PR a **stacked PR**. Follow
-[Stacked PR Guidelines](stacked-pr-guidelines.md).
+[Stacked PR Guidelines](stack.md).
 
 ## 4. Publish
 
 1. If `.task-reference` exists at repo root, `rm .task-reference` now (before
    any describe/snapshot, so the marker doesn't land in the published commit).
 2. Ensure every commit in the PR has a meaningful description
-   ([Commit description](SKILL.md#commit-description)). `jj describe -m "..."`
+   ([Commit description](../SKILL.md#commit-description)). `jj describe -m "..."`
    any that don't.
 3. Create new bookmark `{linear-issue-id-lowercase}-{kebab-title}`. ≤80 chars;
    trim the title, never the key. Example:
@@ -84,13 +84,13 @@ bookmarked PR, which will make the new PR a **stacked PR**. Follow
 4. `jj git push --bookmark {bookmark}`. On "Non-tracking remote bookmark
    exists", run `jj bookmark track {bookmark}@origin` and retry.
 5. `gh pr create --head {bookmark} --title "..." --body "..."` with title and
-   body per [Conventions](SKILL.md#conventions).
+   body per [Conventions](../SKILL.md#conventions).
    - For a new stacked PR:
      - Use `gh pr create ... --base {base-bookmark}` to stack on the parent PR.
      - Register the chain with GitHub:
        `gh stack link {bottom-pr} ... {new-pr} --base "$TRUNK"` (PR numbers,
        bottom to top), then verify, per
-       [Stacked PR Guidelines](stacked-pr-guidelines.md) §2. On a repo without
+       [Stacked PR Guidelines](stack.md) §2. On a repo without
        native stacks, add the `### PR Stack` section instead (§6).
 
 ## 5. Output

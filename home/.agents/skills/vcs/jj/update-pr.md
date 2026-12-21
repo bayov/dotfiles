@@ -12,7 +12,7 @@ history (and the force-push it needs) happens only during rebases
 ## Steps
 
 1. Put the new edits in their own commit(s) on top of the bookmark tip, each
-   described per [Commit description](SKILL.md#commit-description).
+   described per [Commit description](../SKILL.md#commit-description).
 
    If the edits instead landed **inside an already-pushed commit** (e.g. `@` is
    that commit and got dirtied), split them out onto a fresh commit built on the

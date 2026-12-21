@@ -1,22 +1,24 @@
 ---
-name: jj
-description: Manage jj repos and PRs in Cato.
+name: vcs
+description: Commit, push, PRs and PR stacks in Cato repos.
 model: sonnet
 effort: high
 ---
 
-## jj workflows
+## Workflows
 
 Identify the relevant workflows based on the user's request. Multiple workflows
-may apply.
+may apply. Every workflow also follows [ops/basics.md](ops/basics.md) (repo
+owner and name, push rules).
 
-- [new-pr.md](new-pr.md) → Create new PR
-- [update-pr.md](update-pr.md) → Update existing
-- [fix-pr.md](fix-pr.md) → Address a PR's failing CI + unresolved review
+- [new-pr.md](ops/new-pr.md) → Create new PR
+- [update-pr.md](ops/update-pr.md) → Update existing
+- [fix-pr.md](ops/fix-pr.md) → Address a PR's failing CI + unresolved review
   comments
-- [babysit-pr.md](babysit-pr.md) → Loop fix-pr, watching a PR until mergeable
-- [rebase.md](rebase.md) → Rebase PRs and/or local commits
-- [sync.md](sync.md) → Fetch latest trunk and rebase all PRs and commits onto it
+- [babysit-pr.md](ops/babysit-pr.md) → Loop fix-pr, watching a PR until mergeable
+- [rebase.md](ops/rebase.md) → Rebase PRs and/or local commits
+- [sync.md](ops/sync.md) → Fetch latest trunk and rebase all PRs and commits onto it
+- [stack.md](ops/stack.md) → PR stacks: shape, PR bodies, restacking
 
 ## Delegate to subagents
 
@@ -25,42 +27,9 @@ may apply.
 execution to subagents and keep your context clean.
 
 **If you are a subagent that was handed a workflow, skip that file.** You are
-the executor: run the workflow inline yourself. Read this `SKILL.md` only for
-the repo-resolution, pushing, and convention rules below, plus your workflow
-file(s).
-
-## Repo owner and name
-
-Workflow `gh api` snippets reference `$OWNER`/`$REPO`. Resolve them once from
-the origin remote:
-
-```bash
-url=$(jj git remote list | awk '$1=="origin"{print $2}')
-OWNER=$(printf '%s' "$url" | sed -E 's#\.git$##; s#^.*[:/]([^/]+)/[^/]+$#\1#')
-REPO=$(printf  '%s' "$url" | sed -E 's#\.git$##; s#^.*/([^/]+)$#\1#')
-echo "$OWNER/$REPO"
-```
-
-`$OWNER`/`$REPO` in the workflow snippets are placeholders.
-
-## Pushing
-
-Pushes must be fast-forward: never amend or rewrite an already-pushed commit —
-new edits go in commits on top (update-pr, fix-pr). The exception is
-rebase/sync, which rewrite history by design and force-update the push. A
-non-fast-forward rejection outside a rebase → stop and ask.
-
-**Before editing files, check whether `@` is already pushed.** In jj the working
-copy is itself a commit, so file edits land in `@` automatically. If `@` is a
-pushed commit, those edits silently rewrite pushed history and you must later
-split them into a separate commit to keep the push fast-forward. Avoid this:
-when `@` is pushed, run `jj new` first so edits land in a fresh commit on top.
-Check with:
-
-```bash
-jj log -r '@ & ::remote_bookmarks()' --no-graph -T commit_id | grep -q . \
-  && echo "@ is pushed — run 'jj new' before editing" || echo "@ is unpushed — safe to edit"
-```
+the executor: run the workflow inline yourself. Read this `SKILL.md` for the conventions
+below, [ops/basics.md](ops/basics.md) for repo resolution and pushing, plus
+your workflow file(s).
 
 ## Conventions
 
@@ -68,9 +37,10 @@ jj log -r '@ & ::remote_bookmarks()' --no-graph -T commit_id | grep -q . \
 review replies): no em-dashes (`—`) — use a period, colon, comma, or parens
 instead; no greetings, praise, filler, or sign-offs. Plain ASCII punctuation.
 
-**Every PR review reply you write starts with `**[Written by Claude]** `** so
-the reader can tell it came from Claude. See
-[Reply conventions](fix-pr.md#reply-conventions).
+**Every PR review reply you write starts with `**[Written by <agent>]** `**,
+where `<agent>` is your product name (Claude, Codex, Cursor), so the reader can
+tell it came from an agent. Examples below use Claude. See
+[Reply conventions](ops/fix-pr.md#reply-conventions).
 
 ### PR title & body
 

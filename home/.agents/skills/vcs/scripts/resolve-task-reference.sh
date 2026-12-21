@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root=$(jj workspace root)
+root=$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel)
 
 ref_file="$root/.task-reference"
 [ -f "$ref_file" ] || {

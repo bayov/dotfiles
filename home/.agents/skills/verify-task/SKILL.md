@@ -8,7 +8,7 @@ effort: high
 ---
 
 Verify that a single task's slice was implemented faithfully, with attention
-independent from the model that wrote the code. Report-only; never edit code.
+independent from the model that wrote the code. Report only. Never edit code.
 
 > **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
@@ -18,24 +18,20 @@ independent from the model that wrote the code. Report-only; never edit code.
 
 - **Task file** (required, first argument): the task to verify. Read it in full.
   Follow its **References** section and read every doc it cites (`prd.md` /
-  `design.md` / `plan.md`). Read all `Blocked by` task files too — their state
+  `design.md` / `plan.md`). Read all `Blocked by` task files too. Their state
   matters for cross-task verification.
 - **Glossary**: read `$GLOSSARY_DIR/GLOSSARY.md` and any relevant
   sub-glossaries.
-- **Diff range** — determine the diff to verify against:
-  - If the argument contains `pr <number>`: fetch the PR's diff via
-    `gh pr diff <number>` and use that.
-  - If the argument contains `range <revset>`: use the given jj revset.
-  - Otherwise (default): auto-detect. Identify the bookmark at or near `@` and
-    use that bookmark's commits vs `trunk()`. If no bookmark exists on the stack
-    yet, fall back to `trunk()..@`.
+- **Diff range**. Use [Inspect](../vcs/ops/basics.md#inspect) for
+  `pr <number>`, `range <revset>` or the current change by default.
 
 ### Refuse to run when
 
-- `@` has no description (the change is mid-edit; verification expects a
-  discrete deliverable). Tell the user to describe `@` and re-invoke.
+- The change is unfinished or lacks a description. Apply the verification
+  check in [Inspect](../vcs/ops/basics.md#inspect) and ask the user to
+  [finish the change](../vcs/ops/basics.md#commit) before retrying.
 - The task file's `Blocked by` references a task whose ACs aren't all `[x]`.
-  Surface the unfinished blocker; verification is premature.
+  Surface the unfinished blocker. Verification is premature.
 
 ## Checks
 
@@ -98,7 +94,7 @@ Two verdicts only: `PASS` or `FAIL`.
 ### PASS
 
 One line confirming the task verified clean. Optionally note any minor
-observations under "Notes:" — these are informational only, not gaps.
+observations under "Notes". These are informational only.
 
 ### FAIL
 
@@ -125,13 +121,13 @@ Each gap names exactly one kick-back skill. Common mappings:
 | Out-of-scope creep                    | `decompose` (slice was wrong-shaped)    |
 | Code contradicts referenced design    | `design-interview` (design has a gap)   |
 | Acceptance criteria contradict design | `plan-interview` / `prd-interview`      |
-| Blocker incomplete                    | Stop; invoke `implement` on the blocker |
+| Blocker incomplete                    | Stop. Invoke `implement` on the blocker |
 
 ## IMPORTANT: AVOID
 
 - Do not edit code, tests, or docs. Verification is judgment, not action.
-- Do not re-run the test suite or lint as a substitute for reading the diff;
-  trust prior CI results. Verification is about _what was shipped vs. what was
+- Do not re-run the test suite or lint as a substitute for reading the diff.
+  Trust prior CI results. Verification is about _what was shipped vs. what was
   promised_, not about re-running quality gates.
 - Do not silently overlook a gap because it is "small." Every gap goes in the
   list with its kick-back skill.

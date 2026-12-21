@@ -1,7 +1,7 @@
 # Rebase
 
 Pull latest trunk and rebase a PR (or non-merged stack) onto it; rewrites
-history, so the push force-updates ([Pushing](SKILL.md#pushing)). Resolve
+history, so the push force-updates ([Pushing](basics.md#pushing)). Resolve
 conflicts by default (§3). `trunk()` resolves the trunk bookmark.
 
 ## 1. Single PR
@@ -36,7 +36,7 @@ next on the one below).
    itself when the PR below it merged, so skip this step. Its server-side rebase
    also moved the remote bookmarks: after §2.1's fetch, adopt the remote heads
    instead of re-pushing local ones
-   ([Stacked PR Guidelines](stacked-pr-guidelines.md) §5).
+   ([Stacked PR Guidelines](stack.md) §5).
 
 ## 3. Conflicts
 
