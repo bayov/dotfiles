@@ -11,8 +11,10 @@ DOTFILES_DIR: Path = Path(
 )
 MACHINE_PROFILE_FILE: Path = DOTFILES_DIR / ".machine-profile"
 
-MachineProfile = Literal["personal", "cato"]
-VALID_MACHINE_PROFILES: frozenset[str] = frozenset({"personal", "cato"})
+# "cloud" is a throwaway cloud agent VM (Claude Code cloud, Codex cloud), set up
+# by dev/cloud-bootstrap.sh.
+MachineProfile = Literal["personal", "cato", "cloud"]
+VALID_MACHINE_PROFILES: frozenset[str] = frozenset({"personal", "cato", "cloud"})
 
 
 @lru_cache(maxsize=1)

@@ -1,0 +1,140 @@
+# What each coding agent gets: instructions, skills, MCP servers, plugins and
+# connectors.
+#
+# This is the source of truth. `agent-doctor` reads it and reports where the
+# live setup differs. It only checks, it never rewrites settings files, so hand
+# edits stay safe until we copy them here.
+#
+# Paths are relative to the dotfiles root unless they start with "~".
+# Why we picked each item, and vendor facts: [[agent-setup]] in the notes vault.
+
+[policy]
+# Agents allowed to connect to the Cato Slack workspace. Claude was confirmed
+# able to connect on 2026-12-21, after an earlier belief that only OpenAI
+# products could.
+slack_allowed = ["chatgpt", "codex", "dot", "claude"]
+
+# Prefer a CLI with configured auth over an MCP server (pup over the Datadog
+# MCP). Each MCP server adds tool definitions to every session.
+prefer_cli = true
+
+# Everything the agents read the same way, local and cloud.
+[shared]
+instructions = "config/AGENTS.md"
+skills = "home/.agents/skills"
+# Repo skill folders we expect in the repos the agents work in.
+repo_skills = ["haka:.agents/skills", "notes:92-agent-skills"]
+# CLIs every agent may use. Cloud gets them from dev/cloud-bootstrap.sh.
+clis = ["git", "gh", "pup"]
+
+# Local checkouts agent-doctor scans for repo instructions and MCP servers.
+[repos]
+notes = "~/notes"
+haka = "~/projects/haka"
+
+# ---------------------------------------------------------------------------
+# Local agents
+# ---------------------------------------------------------------------------
+
+[agents.claude-local]
+product = "claude"
+where = "local"
+role = "primary-candidate"
+instructions = ["~/.claude/CLAUDE.md"]
+skills = ["~/.claude/skills"]
+settings = "home/.claude/settings.cato.json"
+vcs = "jj"
+plugins = [
+    "gopls-lsp@claude-plugins-official",
+    "pyright-lsp@claude-plugins-official",
+    "rust-analyzer-lsp@claude-plugins-official",
+    "typescript-lsp@claude-plugins-official",
+    "playwright@claude-plugins-official",
+]
+# Installed by Cato IT through managed settings. Expected, not ours to change.
+managed_plugins = [
+    "scout-mcp-resource-augmentation@cato-networks-scout",
+    "scout-mods@cato-networks-scout",
+]
+mcp_servers = []
+# claude.ai connectors and plugins synced from the account. Turned on or off at
+# claude.ai, not in dotfiles. Listed so agent-doctor can tell expected from new.
+connectors = ["slack", "secure-development"]
+hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py"] }
+
+[agents.codex-local]
+product = "codex"
+where = "local"
+role = "primary-candidate"
+instructions = ["~/.codex/AGENTS.md"]
+skills = ["~/.agents/skills"]
+settings = "home/.codex/config.toml"
+vcs = "jj"
+plugins = [
+    "slack@openai-curated",
+    "browser@openai-bundled",
+    "documents@openai-primary-runtime",
+    "spreadsheets@openai-primary-runtime",
+    "presentations@openai-primary-runtime",
+    "warp@claude-code-warp",
+    "gopls-lsp@claude-plugins-official",
+]
+# Datadog goes through `pup`. Remove the Datadog MCP from config.toml.
+mcp_servers = []
+hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py codex"] }
+
+[agents.cursor-local]
+product = "cursor"
+where = "local"
+role = "worker"
+status = "pending"   # waiting on IT for access
+instructions = []    # user rules live in the Cursor settings UI only
+skills = ["~/.agents/skills"]
+vcs = "jj"
+plugins = []
+mcp_servers = []
+
+# ---------------------------------------------------------------------------
+# Cloud agents (set up by dev/cloud-bootstrap.sh, checked inside the VM)
+# ---------------------------------------------------------------------------
+
+[agents.claude-cloud]
+product = "claude"
+where = "cloud"
+role = "worker"
+instructions = ["~/.claude/CLAUDE.md"]
+skills = ["~/.claude/skills"]
+vcs = "git"
+plugins = []
+mcp_servers = []
+# The cloud GitHub proxy rejects GraphQL, so skills must use `gh api` (REST).
+github_graphql = false
+
+[agents.codex-cloud]
+product = "codex"
+where = "cloud"
+role = "worker"
+instructions = ["~/.codex/AGENTS.md"]
+skills = ["~/.agents/skills"]
+vcs = "git"
+plugins = []
+mcp_servers = []
+
+# ---------------------------------------------------------------------------
+# Proactive agents (configured in their apps, nothing to link)
+# ---------------------------------------------------------------------------
+
+[agents.dot]
+product = "dot"
+where = "proactive"
+role = "proactive"
+status = "candidate"
+# Runs Codex tasks in the codex-cloud environment above.
+uses = "codex-cloud"
+connectors = ["github", "slack"]
+
+[agents.claude-duet]
+product = "claude"
+where = "proactive"
+role = "proactive"
+status = "candidate"  # Enterprise is private beta by request (2026-12-21)
