@@ -9,9 +9,6 @@ service_tier = "fast"
 # service dirs that only carry a CLAUDE.md).
 project_doc_fallback_filenames = ["CLAUDE.md"]
 
-[mcp_servers.datadog]
-url = "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp?toolsets=all"
-
 [features]
 memories = true
 terminal_resize_reflow = true
@@ -117,7 +114,7 @@ enabled = true
 enabled = true
 
 [plugins."context7@claude-plugins-official"]
-enabled = true
+enabled = false
 
 [plugins."gopls-lsp@claude-plugins-official"]
 enabled = true
