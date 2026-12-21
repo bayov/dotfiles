@@ -55,6 +55,11 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
   be blocked (404). `/web-setup` (send your `gh` login instead) only exists
   when the org turned on Quick setup. Without either, use
   `claude --remote-control` to drive a local session from claude.ai.
+- **Remote Control:** `claude remote-control` on the laptop lets claude.ai start
+  sessions there, while the process runs and the laptop is on. It stops after
+  about 10 minutes offline. A cloud session can't start a local session or
+  send it work. Only a local session can message a cloud one, and the cloud
+  session can't reply.
 - **No SSH:** outbound traffic goes through an HTTPS proxy, and GitHub's SSH
   port is blocked even with Full network. So deploy keys can't reach repos the
   app doesn't cover. Don't tunnel SSH over port 443: it gets around the proxy
