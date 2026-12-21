@@ -1,9 +1,16 @@
 # Managed by dotfiles. Runtime state, auth, history, logs, and caches are not tracked.
 
-model = "gpt-5.5"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "xhigh"
 approvals_reviewer = "guardian_subagent"
 service_tier = "fast"
+
+# Read CLAUDE.md in directories that have no AGENTS.md (e.g. nested haka
+# service dirs that only carry a CLAUDE.md).
+project_doc_fallback_filenames = ["CLAUDE.md"]
+
+[mcp_servers.datadog]
+url = "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp?toolsets=all"
 
 [features]
 memories = true
@@ -50,6 +57,33 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/Users/hagai.akibayov/workspaces/review-bot"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/projects/haka"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/agent-sense"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r1"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r2"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r3"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r4"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r5"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r6"]
+trust_level = "trusted"
+
+[projects."/Users/hagai.akibayov/workspaces/r7"]
 trust_level = "trusted"
 
 [plugins."slack@openai-curated"]
