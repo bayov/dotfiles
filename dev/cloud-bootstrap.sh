@@ -53,6 +53,42 @@ link "$DOTFILES/home/.agents/skills" "$HOME/.claude/skills"
 # config, and our local config.toml carries local paths and local-only hooks.
 link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md"
 
+# A private repo the cloud's GitHub integration can't reach (for example one on
+# a company-managed account where the Claude app can't be installed). We clone
+# it over SSH with a deploy key that works for that one repo only.
+#
+# DEPLOY_REPO is "owner/name", DEPLOY_KEY_B64 is the private key in base64 (one
+# line, because environment variables can't hold newlines), and DEPLOY_DIR is
+# where to clone it (default ~/<name>).
+clone_deploy_repo() {
+	local name dir key=$HOME/.ssh/deploy_key
+	name="${DEPLOY_REPO##*/}"
+	dir="${DEPLOY_DIR:-$HOME/$name}"
+	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+	printf '%s' "$DEPLOY_KEY_B64" | base64 -d >"$key" || return 1
+	chmod 600 "$key"
+	ssh-keyscan -t ed25519 github.com >>"$HOME/.ssh/known_hosts" 2>/dev/null
+	cat >>"$HOME/.ssh/config" <<-EOF_SSH
+		Host github-deploy
+		  HostName github.com
+		  User git
+		  IdentityFile $key
+		  IdentitiesOnly yes
+	EOF_SSH
+	if [ -d "$dir/.git" ]; then
+		git -C "$dir" pull --ff-only || return 1
+	else
+		git clone "git@github-deploy:${DEPLOY_REPO}.git" "$dir" || return 1
+	fi
+	DEPLOY_CLONE="$dir"
+	log "cloned $DEPLOY_REPO to $dir"
+}
+
+DEPLOY_CLONE=""
+if [ -n "${DEPLOY_REPO:-}" ] && [ -n "${DEPLOY_KEY_B64:-}" ]; then
+	clone_deploy_repo || log "failed to clone $DEPLOY_REPO"
+fi
+
 # Personal skills inside each repo, for agents that only read repo skills.
 link_repo_skills() {
 	local repo=$1 dir skill name
@@ -94,6 +130,7 @@ if [ $# -eq 0 ]; then
 		case " $* " in *" $top "*) ;; *) set -- "$@" "$top" ;; esac
 	fi
 fi
+[ -n "$DEPLOY_CLONE" ] && set -- "$@" "$DEPLOY_CLONE"
 for repo in "$@"; do
 	link_repo_skills "$(cd "$repo" && pwd -P)" || log "failed to link skills into $repo"
 done
