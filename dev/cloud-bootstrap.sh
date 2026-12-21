@@ -70,6 +70,8 @@ use_deploy_repo() {
 	dir="$HOME/$name"
 	key="$HOME/.ssh/deploy_$name"
 	alias="github-deploy-$name"
+	# Check before touching the repo, so a failure leaves its remote as it was.
+	command -v ssh >/dev/null 2>&1 || return 1
 	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 	printf '%s' "$key_b64" | base64 -d >"$key" || return 1
 	chmod 600 "$key"
@@ -97,6 +99,11 @@ use_deploy_repo() {
 }
 
 DEPLOY_CLONES=""
+# The cloud image may not have an SSH client, which the deploy keys need.
+if [ -n "${DEPLOY_REPOS:-}" ] && ! command -v ssh >/dev/null 2>&1; then
+	{ apt-get update -qq && apt-get install -y -qq openssh-client; } >/dev/null 2>&1 &&
+		log "installed openssh-client" || log "failed to install openssh-client"
+fi
 for repo in ${DEPLOY_REPOS:-}; do
 	var="DEPLOY_KEY_B64_$(printf '%s' "${repo##*/}" | tr '[:lower:]' '[:upper:]' | tr -c 'A-Z0-9\n' '_')"
 	if [ -z "${!var:-}" ]; then
