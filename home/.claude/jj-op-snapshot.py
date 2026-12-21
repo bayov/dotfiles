@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # ///
 """
-Claude Code UserPromptSubmit hook.
+UserPromptSubmit hook for Claude Code and Codex.
 
 Before each agent turn, snapshot the current jj operation id (and the prompt
 that started the turn) so the turn can be rolled back with `jj op restore <id>`.
@@ -12,6 +12,10 @@ Appends a TOML entry to a file mirroring the workspace path under
 ~/.local/share/agent-jj-op-ids/claude/, with $HOME shown as a literal "~"
 (e.g. a session in $HOME/workspaces/foo -> .../claude/~/workspaces/foo).
 Keeps at most MAX_ENTRIES newest entries per workspace.
+
+The first argument names the agent and picks the subdirectory ("claude" when
+omitted), so Codex runs it as `jj-op-snapshot.py codex` and its snapshots land
+under .../agent-jj-op-ids/codex/ without mixing with Claude's.
 """
 
 import json
@@ -21,7 +25,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-BASE = Path.home() / ".local/share/agent-jj-op-ids/claude"
+AGENT = sys.argv[1] if len(sys.argv) > 1 else "claude"
+BASE = Path.home() / ".local/share/agent-jj-op-ids" / AGENT
 MAX_ENTRIES = 100
 
 

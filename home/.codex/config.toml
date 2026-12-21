@@ -141,3 +141,28 @@ last_updated = "2026-05-18T09:40:41Z"
 last_revision = "f475d3ce5806c7edf9fc204ee276e7f45e24c798"
 source_type = "git"
 source = "https://github.com/anthropics/claude-plugins-official.git"
+
+# Parity with Claude, which runs with full network: let jj/gh/package managers
+# reach the network inside the workspace-write sandbox without an approval.
+[sandbox_workspace_write]
+network_access = true
+
+[hooks.state]
+
+[hooks.state."/Users/hagai.akibayov/.codex/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:9138dfd292b7e2a8be7740fd1dd627e9e703190f7d94a3b0dc5485309be9f9f1"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:permission_request:0:0"]
+trusted_hash = "sha256:b8a12698a4cb64d767edd82090f55ad4d6ffaae0e829a5ad6c0b13d1e1d749a0"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:645f5c88fe5517fb11be9028aba060bb4651ddde18cc4a702bca0593d9231435"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:6c0b0fe34d02f93b3bc6c122a2f10fd46f17a6a4664061a47532ed548122cfb9"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:61fd2273d74dce7604b6bb4e18bfa8da89ec59d4bde8ae4f90442bc3421b796b"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:stop:0:0"]
+trusted_hash = "sha256:092e9cb1a2e5c816e80f255ce10d61df5f02ee838626dd7e5cf344c219661fef"
