@@ -4,13 +4,18 @@
 #
 # Run it from the cloud environment's setup script:
 #
-#   git clone --depth 1 https://github.com/bayov/dotfiles ~/dotfiles
-#   ~/dotfiles/dev/cloud-bootstrap.sh [repo dir...]
+#   bash <path to dotfiles>/dev/cloud-bootstrap.sh [repo dir...] || true
+#
+# (see home/.agents/skills/agent-setup/cloud.md for the full setup script).
 #
 # Claude Code cloud doesn't read ~/.claude/skills, only the repo's own skills
 # folder. So we also link each personal skill into the skills folder of every
-# repo dir given (default: the current dir when it's a git repo), and hide the
-# links from `git status` through .git/info/exclude.
+# repo dir given, and hide the links from `git status` through
+# .git/info/exclude. With no repo dirs given, we use every git repo next to
+# dotfiles (the session's other attached repos) plus the current dir.
+#
+# A failing setup script stops cloud sessions from starting, so every step here
+# logs its failure and moves on, and the script always exits 0.
 #
 # We link only the agent files, not all of home/. The VM already has its own
 # ~/.bashrc and friends, and our fish/starship setup isn't installed there, so
@@ -19,7 +24,7 @@
 # it at the end.
 #
 # Cloud agents use git, not jj, so the vcs skill's `ops` points at git/.
-set -euo pipefail
+set -uo pipefail
 
 DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
 PUP_VERSION="3.2.7"
@@ -79,11 +84,18 @@ link_repo_skills() {
 	log "linked personal skills into $dir"
 }
 
-if [ $# -eq 0 ] && git rev-parse --show-toplevel >/dev/null 2>&1; then
-	set -- "$(git rev-parse --show-toplevel)"
+if [ $# -eq 0 ]; then
+	for repo in "$(dirname "$DOTFILES")"/*/; do
+		repo="$(cd "$repo" && pwd -P)"
+		[ -d "$repo/.git" ] && [ "$repo" != "$DOTFILES" ] && set -- "$@" "$repo"
+	done
+	top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+	if [ -n "$top" ] && [ "$top" != "$DOTFILES" ]; then
+		case " $* " in *" $top "*) ;; *) set -- "$@" "$top" ;; esac
+	fi
 fi
 for repo in "$@"; do
-	link_repo_skills "$(cd "$repo" && pwd -P)"
+	link_repo_skills "$(cd "$repo" && pwd -P)" || log "failed to link skills into $repo"
 done
 
 # CLIs from their GitHub releases, checked against the release checksums. We
@@ -112,13 +124,16 @@ install_release() {
 		return
 	fi
 	tmp="$(mktemp -d)"
-	curl -fsSL -o "$tmp/$tarball" "$base/$tarball"
-	curl -fsSL -o "$tmp/sums.txt" "$base/$sums"
-	(cd "$tmp" && grep " ${tarball}\$" sums.txt | sha256sum -c -)
-	tar -xzf "$tmp/$tarball" -C "$tmp"
-	install -m 0755 "$tmp/$inner" "$BIN/$name"
+	if curl -fsSL -o "$tmp/$tarball" "$base/$tarball" &&
+		curl -fsSL -o "$tmp/sums.txt" "$base/$sums" &&
+		(cd "$tmp" && grep " ${tarball}\$" sums.txt | sha256sum -c -) &&
+		tar -xzf "$tmp/$tarball" -C "$tmp" &&
+		install -m 0755 "$tmp/$inner" "$BIN/$name"; then
+		log "installed $name to $BIN"
+	else
+		log "failed to install $name, skipping it"
+	fi
 	rm -rf "$tmp"
-	log "installed $name to $BIN"
 }
 
 # gh: GitHub auth comes from the cloud platform's GitHub integration.
@@ -141,3 +156,4 @@ install_release pup \
 if command -v python3 >/dev/null 2>&1; then
 	python3 "$DOTFILES/dev/agent-doctor.py" --where cloud || log "agent-doctor found differences (see above)"
 fi
+exit 0

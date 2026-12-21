@@ -4,19 +4,28 @@ Read 2026-12-21.
 
 ## Bootstrap
 
-Both clouds run this in their setup script:
+Attach `dotfiles` to the environment like any other repo, so sessions can also
+change it. Then the setup script is:
 
 ```sh
-git clone --depth 1 https://github.com/bayov/dotfiles ~/dotfiles
-~/dotfiles/dev/cloud-bootstrap.sh [repo dir...]
+d=$(find / -maxdepth 4 -path '*/dotfiles/dev/cloud-bootstrap.sh' -not -path '/proc/*' 2>/dev/null | head -1)
+if [ -z "$d" ]; then
+  git clone --depth 1 https://github.com/bayov/dotfiles ~/dotfiles && d=~/dotfiles/dev/cloud-bootstrap.sh
+fi
+[ -n "$d" ] && bash "$d"
+echo "setup ran in $(pwd)"
+exit 0
 ```
+
+It finds the attached dotfiles, or clones it when it isn't attached. A failing
+setup script stops sessions from starting, so it always exits 0.
 
 It does this:
 
 - links the global instructions to `~/.claude/CLAUDE.md` and
   `~/.codex/AGENTS.md`
-- links personal skills to `~/.agents/skills`, and into each repo's skills
-  folder (default: the current dir), hidden from `git status`
+- links personal skills to `~/.agents/skills`, and into the skills folder of
+  every other attached repo, hidden from `git status`
 - points `vcs/ops` at `git/`
 - installs `gh` and `pup` from their GitHub releases, checksum checked
 - runs `agent-doctor --where cloud`, which only reports
@@ -40,6 +49,8 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 ### Environment (claude.ai/code)
 
 - **Repos:** pick them in the repo selector. A session can have several.
+  Personal repos show up after the Claude GitHub App is installed on that
+  account. Which account pushes when several are linked is **unverified**.
 - **Network:** Full (our choice, so no domain list to keep up). Limited with
   "Allow package managers" also works: its default list already has GitHub,
   including release downloads, and `api.datadoghq.com` would need adding.
