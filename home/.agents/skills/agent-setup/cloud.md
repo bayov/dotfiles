@@ -49,8 +49,12 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 ### Environment (claude.ai/code)
 
 - **Repos:** pick them in the repo selector. A session can have several.
-  Personal repos show up after the Claude GitHub App is installed on that
-  account. Which account pushes when several are linked is **unverified**.
+  Claude acts as the one GitHub account you connected, and sees only its repos.
+  When that's a company-managed (EMU) account, repos on personal accounts are
+  out of reach, and installing the app on the managed account's own repos can
+  be blocked (404). `/web-setup` (send your `gh` login instead) only exists
+  when the org turned on Quick setup. Without either, use
+  `claude --remote-control` to drive a local session from claude.ai.
 - **Network:** Full (our choice, so no domain list to keep up). Limited with
   "Allow package managers" also works: its default list already has GitHub,
   including release downloads, and `api.datadoghq.com` would need adding.
