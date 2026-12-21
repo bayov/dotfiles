@@ -1,0 +1,47 @@
+# Local agents
+
+Read 2026-12-21.
+
+## Claude Code
+
+- `~/.claude` links to dotfiles: `CLAUDE.md`, `skills`, `settings.json`.
+- Plugins: `enabledPlugins` in `settings.cato.json`. IT-managed plugins come
+  from `/Library/Application Support/ClaudeCode/`.
+- MCP servers: `claude mcp add|remove <name> -s user|local|project`. Local and
+  user scope live in `~/.claude.json`, project scope in the repo's `.mcp.json`.
+- claude.ai plugins and connectors sync from the account into
+  `~/.claude/plugins/synced/`. Turn them on or off at claude.ai.
+
+## Codex CLI
+
+- Update with `npm i -g @openai/codex`. Log in with `codex login`.
+- `~/.codex` links to dotfiles. Only `AGENTS.md`, `config.toml` and
+  `hooks.json` are tracked.
+- Model `gpt-6.3-astra`. The account rejects `gpt-5.5` and `gpt-6.2-sol`.
+  Test a model with a one-line `codex exec` before using it.
+- `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir
+  has no `AGENTS.md`.
+- Trust each repo dir with `[projects."<path>"] trust_level = "trusted"`.
+- `[sandbox_workspace_write] network_access = true` lets `gh` and package
+  managers reach the network.
+- Plugins: `[plugins."<id>"] enabled = true|false`.
+- MCP servers: `[mcp_servers.<name>]`, log in with `codex mcp login <name>`.
+- Hooks: `hooks.json`, same format as Claude's. Approve new ones with `/hooks`.
+- Skills: `~/.agents/skills` plus the repo's `.agents/skills`.
+- Cheaper subagents: `agents.default_subagent_model` and
+  `agents.default_subagent_reasoning_effort`. Custom agents go in
+  `~/.codex/agents/*.toml`.
+- Headless: `codex exec -m <model> -s workspace-write -C <dir> -c model_reasoning_effort=<level> -o <file> - < prompt.md`.
+- The `ultrafast_mode` startup warning is harmless.
+
+## Cursor
+
+The docs now redirect to xAI's docs, so all of this is **unverified**.
+
+- CLI `agent` (installed by `cursor.com/install`): `agent login`, headless
+  `agent -p`.
+- Reads `AGENTS.md`, and skills from `.agents/skills`, `.cursor/skills`,
+  `.claude/skills` and `.codex/skills`.
+- User rules exist only in the settings UI, so paste the global instructions
+  there.
+- MCP servers: `~/.cursor/mcp.json` and `.cursor/mcp.json`.

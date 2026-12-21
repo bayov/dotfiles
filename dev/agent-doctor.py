@@ -148,7 +148,9 @@ def _lint_commands(checks: _Checks, relative: Path, text: str) -> None:
                     f"{relative}:{number} · {match[0].strip()}"
                     " · use gh api (REST)",
                 )
-    elif not relative.is_relative_to("vcs"):
+    # agent-setup shows the cloud bootstrap commands, which are setup, not a
+    # VCS workflow.
+    elif relative.parts[0] not in {"vcs", "agent-setup"}:
         lines = ", ".join(map(str, _vcs_commands(text)))
         if lines:
             checks.add("warn", f"{relative}:{lines} · move commands to vcs/ops")

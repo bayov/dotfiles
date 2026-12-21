@@ -1,0 +1,73 @@
+---
+name: agent-setup
+description: Set up a new coding agent, or change what an agent gets (instructions, skills, jj or git, MCP servers, plugins, connectors, hooks, cloud environments). Covers Claude Code, Codex and Cursor, local and cloud, and proactive agents (OpenAI dots, Claude Duet). Use when the user asks to add, configure, check or compare agents, or to add or remove an MCP server, plugin or connector.
+---
+
+# Agent setup
+
+Every agent (local, cloud or proactive) should get the same instructions and
+skills, and only the MCP servers, plugins and connectors we chose for it.
+
+## The files
+
+All paths are in `~/dotfiles`.
+
+- `config/agents.toml`: what each agent gets. This is the source of truth.
+- `dev/agent-doctor.py`: checks the live setup against `agents.toml`. It never
+  changes anything. `--agent <name>` checks one agent. `--live` also sends a
+  test prompt to each local agent, which costs tokens.
+- `dev/cloud-bootstrap.sh`: sets up a cloud VM, then runs `agent-doctor`.
+- `config/AGENTS.md`: the global instructions.
+- `home/.agents/skills`: personal skills, linked to `~/.agents/skills` and
+  `~/.claude/skills`.
+- `home/.claude/settings.cato.json`, `home/.codex/config.toml`: agent settings.
+
+## Making a change
+
+1. Edit `config/agents.toml` first, so it says what the agent should get.
+2. Make the real change in the agent's settings, or tell the user the UI step
+   when it lives in an app (claude.ai connectors, cloud environments, Cursor
+   rules).
+3. Run `python3 ~/dotfiles/dev/agent-doctor.py` and fix what it reports.
+4. When you learned a new vendor fact, update the matching file below.
+5. The user commits dotfiles with `/cm`. Never commit yourself.
+
+## Checklist for a new agent
+
+1. **Global instructions:** point it at `config/AGENTS.md`.
+2. **Repo instructions:** repos use `AGENTS.md`. Some dirs only have
+   `CLAUDE.md`, so set a fallback when the agent supports one.
+3. **Skills:** personal ones plus the repo's own (`.agents/skills`).
+4. **jj or git:** the `vcs` skill has both, and `vcs/ops` points at one. The
+   `.agent-vcs` file in dotfiles picks it (`jj` locally, `git` in cloud). After
+   changing it, run `dev/link.py --force`.
+5. **Claude-only tools:** skills that use `Agent` or `SendMessage` need neutral
+   wording before other agents can run them.
+6. **CLIs over MCP:** a logged-in CLI costs no context. Add an MCP server only
+   when there's no CLI.
+7. **Trust and network:** trust the repo dirs and allow network for `gh` and
+   package managers. In cloud, allow only the domains the CLIs need.
+8. **Model:** set it explicitly and test it. Model lists are unreliable. Start
+   cheap and raise effort per task.
+9. **Budget:** know which allowance it uses.
+10. **Test:** run `agent-doctor`, then one cheap prompt (skill count, one skill
+    name, first heading of the global instructions).
+
+## CLIs
+
+| CLI | Local | Cloud |
+|---|---|---|
+| `git`, `gh` | logged in | `gh` installed by bootstrap. Auth from the platform's GitHub integration. |
+| `jj` | used | not used |
+| `pup` (Datadog) | OAuth | Secrets `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, with a read-only app key |
+| `terraform` | full | `fmt` and `validate` only |
+| `aws`, `kubectl`, `helm`, `psql` | prod access | **never**. Prod creds stay local. |
+
+## Per agent
+
+Vendor facts, read from the docs on the date in each file. **Unverified** means
+the docs didn't confirm it.
+
+- [local.md](local.md): Claude Code, Codex CLI, Cursor.
+- [cloud.md](cloud.md): the bootstrap, Claude Code cloud, Codex cloud.
+- [proactive.md](proactive.md): OpenAI dots, Claude Duet.
