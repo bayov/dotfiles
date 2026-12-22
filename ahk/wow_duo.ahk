@@ -52,8 +52,9 @@ FOLLOW_DOT := 0xFFFF00
 ; we hold it. Any move stops a follow.
 STEP_KEY := "s"
 STEP_MS := 60
-; HDR and colour filters move the colours a little.
-TOLERANCE := 48
+; How bright a dot's strongest colour has to be, from 0 to 255. A screen the
+; dimming script darkens still shows the dot, only darker.
+MIN_BRIGHT := 24
 
 ; The Priest's keys that Alt sends over. Not Z (Alt-Z hides the game's
 ; interface), F4 (Alt-F4 closes the game), Tab, Space or Escape.
@@ -84,13 +85,36 @@ lastWow := 0
 
 ; Does window `hwnd` show the dot of `color` in its top left corner? It has to
 ; be on screen there, since we read the screen's pixels.
+;
+; We go by the colour's mix, not its brightness. dim_secondary_monitors.ahk
+; darkens the screen we're not on, so the Priest's yellow read as a dark olive
+; there and an exact match missed it. Magenta is red and blue, cyan is green
+; and blue, yellow is red and green, each with the third one dark.
 HasDot(hwnd, color) {
     try {
         WinGetClientPos(&x, &y, , , hwnd)
+        pixel := PixelGetColor(x + 1, y + 1)
     } catch {
         return false
     }
-    return PixelSearch(&_, &_, x, y, x + 2, y + 2, color, TOLERANCE)
+    return DotKind(pixel) = DotKind(color)
+}
+
+; "m", "c" or "y" for a magenta, cyan or yellow pixel at any brightness, or "".
+DotKind(rgb) {
+    rgb := Integer(rgb)  ; PixelGetColor answers a "0xRRGGBB" string
+    r := (rgb >> 16) & 0xFF, g := (rgb >> 8) & 0xFF, b := rgb & 0xFF
+    top := Max(r, g, b)
+    if top < MIN_BRIGHT
+        return ""
+    hi := top * 0.6, lo := top * 0.35
+    if r >= hi && b >= hi && g <= lo
+        return "m"
+    if g >= hi && b >= hi && r <= lo
+        return "c"
+    if r >= hi && g >= hi && b <= lo
+        return "y"
+    return ""
 }
 
 ; Four times a second: are we in the Warrior's window with our Priest grouped,
