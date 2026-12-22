@@ -29,10 +29,10 @@
 ; keys. They go to the window with the cyan dot, or to the other game window
 ; when only one is open and we can't see its dot (it's covered, say).
 ;
-; The Priest's window doesn't see the Shift and Ctrl we hold on the Warrior. It
-; only saw the Alt, so Alt-Shift-E cast Renew (the Priest's E) and not Shield
-; (its Shift-E). So we send Shift and Ctrl down and up to it ourselves around
-; each key.
+; The Priest's window doesn't see the Alt, Shift and Ctrl we hold on the
+; Warrior: Alt-E from the Warrior cast Renew on the Priest itself, and
+; Alt-Shift-E cast Renew and not Shield. So we send Alt, Shift and Ctrl down
+; and up to it ourselves, as keys of their own, around each key.
 ;
 ; F22 switches between the game windows from anywhere, while a game runs. With
 ; one game window, F22 brings it up. With two, F22 in one of them brings up the
@@ -120,10 +120,10 @@ ToPriest(keys) {
 }
 
 ; Alt with `mods` ("", "+" for Shift, "^" for Ctrl) and `key`, in Send's
-; notation. Shift and Ctrl go down and up as keys of their own, since the
-; Priest's window only notices the Alt that comes with the key.
+; notation. Each modifier goes down and up as a key of its own, since the
+; Priest's window doesn't see the ones we hold.
 AltKeys(mods, key) {
-    downs := "", ups := ""
+    downs := "{Alt down}", ups := "{Alt up}"
     if InStr(mods, "+") {
         downs .= "{Shift down}"
         ups := "{Shift up}" ups
@@ -132,7 +132,7 @@ AltKeys(mods, key) {
         downs .= "{Ctrl down}"
         ups := "{Ctrl up}" ups
     }
-    return downs "!{" key "}" ups
+    return downs "{" key "}" ups
 }
 
 ; A Warrior key that also presses a Priest key.
