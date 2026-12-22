@@ -26,9 +26,10 @@
 ; keys. They go to the window with the cyan dot, or to the other game window
 ; when only one is open and we can't see its dot (it's covered, say).
 ;
-; Untested: whether a window in the background notices the Alt, Shift and Ctrl
-; we send. Try Alt-F8 on a diseased Warrior first: the cure should land on the
-; Warrior, not the Priest.
+; The Priest's window doesn't see the Shift and Ctrl we hold on the Warrior. It
+; only saw the Alt, so Alt-Shift-E cast Renew (the Priest's E) and not Shield
+; (its Shift-E). So we send Shift and Ctrl down and up to it ourselves around
+; each key.
 ;
 ; F22 switches between the game windows from anywhere, while a game runs. With
 ; one game window, F22 brings it up. With two, F22 in one of them brings up the
@@ -57,7 +58,7 @@ WAND_EVERY_MS := 2000
 
 ; Warrior key -> the Priest keys it also presses, in Send's notation.
 FOLLOWS := Map(
-    "^r", "!^{r}",  ; Rend -> Shadow Word: Pain on our focus's target
+    "^r", ["^", "r"],  ; Rend -> Alt-Ctrl-R, Shadow Word: Pain on our focus's target
 )
 
 ; The key that switches between game windows.
@@ -115,11 +116,27 @@ ToPriest(keys) {
     try ControlSend("{Blind}" keys, , "ahk_id " priest)
 }
 
+; Alt with `mods` ("", "+" for Shift, "^" for Ctrl) and `key`, in Send's
+; notation. Shift and Ctrl go down and up as keys of their own, since the
+; Priest's window only notices the Alt that comes with the key.
+AltKeys(mods, key) {
+    downs := "", ups := ""
+    if InStr(mods, "+") {
+        downs .= "{Shift down}"
+        ups := "{Shift up}" ups
+    }
+    if InStr(mods, "^") {
+        downs .= "{Ctrl down}"
+        ups := "{Ctrl up}" ups
+    }
+    return downs "!{" key "}" ups
+}
+
 ; A Warrior key that also presses a Priest key.
-Follower(keys) => (*) => ToPriest(keys)
+Follower(follow) => (*) => ToPriest(AltKeys(follow[1], follow[2]))
 
 ; Alt with a key: the same to the Priest, and nothing to the Warrior.
-AltSender(mods, key) => (*) => ToPriest("!" mods "{" key "}")
+AltSender(mods, key) => (*) => ToPriest(AltKeys(mods, key))
 
 ; A Warrior damage key: it still reaches the Warrior, and the Priest wands.
 Wand(*) {
