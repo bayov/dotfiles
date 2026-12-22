@@ -16,6 +16,9 @@
 ; At most once every 2 seconds, and a wand press never stops a cast: the wand
 ; fires once the Priest is free.
 ;
+; Alt-2 makes the Priest follow the Warrior: 2 is the "# Follow" macro on every
+; character, which focuses and follows our other account.
+;
 ; A few Warrior keys also press a Priest key of their own (FOLLOWS): Rend puts
 ; Shadow Word: Pain on the same mob. They still reach the Warrior.
 ;
