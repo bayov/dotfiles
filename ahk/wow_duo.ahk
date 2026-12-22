@@ -16,8 +16,11 @@
 ; At most once every 2 seconds, and a wand press never stops a cast: the wand
 ; fires once the Priest is free.
 ;
-; Alt-2 makes the Priest follow the Warrior: 2 is the "# Follow" macro on every
-; character, which focuses and follows our other account.
+; Alt-2 makes the Priest follow the Warrior, and stop again: 2 is the
+; "# Follow" macro on every character, which focuses and follows our other
+; account. The game has no command to stop following, only moving stops it.
+; So while the Priest's dot is yellow (it's following), Alt-2 sends it a short
+; step back instead. Its focus stays the Warrior either way.
 ;
 ; A few Warrior keys also press a Priest key of their own (FOLLOWS): Rend puts
 ; Shadow Word: Pain on the same mob. They still reach the Warrior.
@@ -43,6 +46,12 @@
 WOW := "ahk_exe Wow.exe"
 LEAD_DOT := 0xFF00FF
 PRIEST_DOT := 0x00FFFF
+; The Priest's dot while it follows someone.
+FOLLOW_DOT := 0xFFFF00
+; The Priest's key that steps back (the game's Move Backward), and how long
+; we hold it. Any move stops a follow.
+STEP_KEY := "s"
+STEP_MS := 60
 ; HDR and colour filters move the colours a little.
 TOLERANCE := 48
 
@@ -103,7 +112,7 @@ Check() {
     }
     found := 0
     for hwnd in others {
-        if HasDot(hwnd, PRIEST_DOT) {
+        if HasDot(hwnd, PRIEST_DOT) || HasDot(hwnd, FOLLOW_DOT) {
             found := hwnd
             break
         }
@@ -140,6 +149,20 @@ Follower(follow) => (*) => ToPriest(AltKeys(follow[1], follow[2]))
 
 ; Alt with a key: the same to the Priest, and nothing to the Warrior.
 AltSender(mods, key) => (*) => ToPriest(AltKeys(mods, key))
+
+; Alt-2: the Priest follows the Warrior, or stops when it already follows.
+; We can only tell while its dot is on screen. When we can't see it, we send 2.
+FollowToggle(*) {
+    if HasDot(priest, FOLLOW_DOT) {
+        try {
+            ControlSend("{Blind}{" STEP_KEY " down}", , "ahk_id " priest)
+            Sleep(STEP_MS)
+            ControlSend("{Blind}{" STEP_KEY " up}", , "ahk_id " priest)
+        }
+    } else {
+        ToPriest(AltKeys("", "2"))
+    }
+}
 
 ; A Warrior damage key: it still reaches the Warrior, and the Priest wands.
 Wand(*) {
@@ -185,6 +208,7 @@ for key in KEYS {
     for mods in MODS
         Hotkey("!" mods key, AltSender(mods, key))
 }
+Hotkey("!2", FollowToggle)
 for key in WAND_TRIGGERS
     Hotkey("~" key, Wand)
 for key, keys in FOLLOWS
