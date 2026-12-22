@@ -30,7 +30,11 @@
 ; we send. Try Alt-F8 on a diseased Warrior first: the cure should land on the
 ; Warrior, not the Priest.
 ;
-; Scroll Lock turns it off and on, for typing in chat.
+; F22 switches between the game windows from anywhere, while a game runs. With
+; one game window, F22 brings it up. With two, F22 in one of them brings up the
+; other, and F22 outside the game brings up the one we were in last.
+;
+; Scroll Lock turns it all off and on, for typing in chat.
 
 WOW := "ahk_exe Wow.exe"
 LEAD_DOT := 0xFF00FF
@@ -56,9 +60,14 @@ FOLLOWS := Map(
     "^r", "!^{r}",  ; Rend -> Shadow Word: Pain on our focus's target
 )
 
+; The key that switches between game windows.
+SWITCH_KEY := "F22"
+
 duo := false
 priest := 0
 lastWand := 0
+; The game window we were in last, for F22 pressed outside the game.
+lastWow := 0
 
 ; Does window `hwnd` show the dot of `color` in its top left corner? It has to
 ; be on screen there, since we read the screen's pixels.
@@ -75,7 +84,10 @@ HasDot(hwnd, color) {
 ; and which window is the Priest's?
 Check() {
     global duo, priest
+    global lastWow
     active := WinActive(WOW)
+    if active
+        lastWow := active
     if !active || !HasDot(active, LEAD_DOT) {
         duo := false
         return
@@ -118,6 +130,32 @@ Wand(*) {
     ToPriest("{" WAND_KEY "}")
 }
 
+; F22: the other game window, or the one we were in last.
+SwitchWow(*) {
+    global lastWow
+    wows := WinGetList(WOW)
+    if wows.Length = 0
+        return
+    active := WinActive(WOW)
+    target := 0
+    if active {
+        for hwnd in wows {
+            if hwnd != active {
+                target := hwnd
+                break
+            }
+        }
+    } else if lastWow && WinExist("ahk_id " lastWow) {
+        target := lastWow
+    } else {
+        target := wows[1]
+    }
+    if !target
+        return
+    WinActivate("ahk_id " target)
+    lastWow := target
+}
+
 CoordMode("Pixel", "Screen")
 SetTimer(Check, 250)
 Check()
@@ -131,6 +169,10 @@ for key in WAND_TRIGGERS
     Hotkey("~" key, Wand)
 for key, keys in FOLLOWS
     Hotkey("~" key, Follower(keys))
+HotIf()
+
+HotIf((*) => WinExist(WOW))
+Hotkey("$" SWITCH_KEY, SwitchWow)
 HotIf()
 
 #SuspendExempt
