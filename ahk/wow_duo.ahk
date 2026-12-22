@@ -16,11 +16,10 @@
 ; At most once every 2 seconds, and a wand press never stops a cast: the wand
 ; fires once the Priest is free.
 ;
-; Alt-2 makes the Priest follow the Warrior, and stop again: 2 is the
-; "# Follow" macro on every character, which focuses and follows our other
-; account. The game has no command to stop following, only moving stops it.
-; So while the Priest follows (the Warrior's dot is blue, the Priest's yellow),
-; Alt-2 sends it a short step back instead. Its focus stays the Warrior either way.
+; Alt-2 makes the Priest follow the Warrior: 2 is the "# Follow" macro on every
+; character, which focuses and follows our other account. Alt-Shift-2 stops it.
+; The game has no command to stop following, only moving stops it, so that's
+; a short step back. The Priest's focus stays the Warrior.
 ;
 ; A few Warrior keys also press a Priest key of their own (FOLLOWS): Rend puts
 ; Shadow Word: Pain on the same mob. They still reach the Warrior.
@@ -46,12 +45,6 @@
 WOW := "ahk_exe Wow.exe"
 LEAD_DOT := 0xFF00FF
 PRIEST_DOT := 0x00FFFF
-; The Priest's dot while it follows someone.
-FOLLOW_DOT := 0xFFFF00
-; The Warrior's dot while our Priest follows someone. With both games on one
-; screen the Warrior's window covers the Priest's dot, so the Priest's game
-; tells the Warrior's, whose dot is always on screen.
-LEAD_FOLLOWED_DOT := 0x0000FF
 ; The Priest's key that steps back (the game's Move Backward), and how long
 ; we hold it. Any move stops a follow.
 STEP_KEY := "s"
@@ -92,8 +85,8 @@ lastWow := 0
 ;
 ; We go by the colour's mix, not its brightness. dim_secondary_monitors.ahk
 ; darkens the screen we're not on, so the Priest's yellow read as a dark olive
-; there and an exact match missed it. Magenta is red and blue, cyan is green
-; and blue, yellow is red and green, each with the third one dark.
+; there and an exact match missed it. Magenta is red and blue, and cyan is
+; green and blue, each with the third one dark.
 HasDot(hwnd, color) {
     try {
         WinGetClientPos(&x, &y, , , hwnd)
@@ -104,22 +97,18 @@ HasDot(hwnd, color) {
     return DotKind(pixel) = DotKind(color)
 }
 
-; "m", "c" or "y" for a magenta, cyan or yellow pixel at any brightness, or "".
+; "m" or "c" for a magenta or cyan pixel at any brightness, or "".
 DotKind(rgb) {
     rgb := Integer(rgb)  ; PixelGetColor answers a "0xRRGGBB" string
     r := (rgb >> 16) & 0xFF, g := (rgb >> 8) & 0xFF, b := rgb & 0xFF
     top := Max(r, g, b)
     if top < MIN_BRIGHT
         return ""
-    if b >= top * 0.6 && r <= top * 0.35 && g <= top * 0.35
-        return "b"
     hi := top * 0.6, lo := top * 0.35
     if r >= hi && b >= hi && g <= lo
         return "m"
     if g >= hi && b >= hi && r <= lo
         return "c"
-    if r >= hi && g >= hi && b <= lo
-        return "y"
     return ""
 }
 
@@ -131,7 +120,7 @@ Check() {
     active := WinActive(WOW)
     if active
         lastWow := active
-    if !active || !(HasDot(active, LEAD_DOT) || HasDot(active, LEAD_FOLLOWED_DOT)) {
+    if !active || !HasDot(active, LEAD_DOT) {
         duo := false
         return
     }
@@ -142,7 +131,7 @@ Check() {
     }
     found := 0
     for hwnd in others {
-        if HasDot(hwnd, PRIEST_DOT) || HasDot(hwnd, FOLLOW_DOT) {
+        if HasDot(hwnd, PRIEST_DOT) {
             found := hwnd
             break
         }
@@ -180,25 +169,18 @@ Follower(follow) => (*) => ToPriest(AltKeys(follow[1], follow[2]))
 ; Alt with a key: the same to the Priest, and nothing to the Warrior.
 AltSender(mods, key) => (*) => ToPriest(AltKeys(mods, key))
 
-; Alt-2: the Priest follows the Warrior, or stops when it already follows.
-; The Warrior's blue dot says so, or the Priest's yellow one when it's on
-; screen. When neither says so, we send 2.
-;
-; The step waits until we let go of Alt (a second at most). With Alt still
-; held, the Priest's game took the S as Alt-S, which isn't Move Backward.
-FollowToggle(*) {
-    if HasDot(WinActive(WOW), LEAD_FOLLOWED_DOT) || HasDot(priest, FOLLOW_DOT) {
-        KeyWait("Alt", "T1")
-        try {
-            ControlSend("{" STEP_KEY " down}", , "ahk_id " priest)
-            Sleep(STEP_MS)
-            ControlSend("{" STEP_KEY " up}", , "ahk_id " priest)
-        }
-        Tip("Priest stops following")
-    } else {
-        ToPriest(AltKeys("", "2"))
-        Tip("Priest follows")
+; Alt-Shift-2: the Priest stops following, with a short step back. It waits
+; until we let go of Alt and Shift (a second at most): with them still held,
+; the Priest's game took the S as Alt-Shift-S, which isn't Move Backward.
+StopFollow(*) {
+    KeyWait("Alt", "T1")
+    KeyWait("Shift", "T1")
+    try {
+        ControlSend("{" STEP_KEY " down}", , "ahk_id " priest)
+        Sleep(STEP_MS)
+        ControlSend("{" STEP_KEY " up}", , "ahk_id " priest)
     }
+    Tip("Priest stops following")
 }
 
 ; A short note by the mouse.
@@ -251,7 +233,7 @@ for key in KEYS {
     for mods in MODS
         Hotkey("!" mods key, AltSender(mods, key))
 }
-Hotkey("!2", FollowToggle)
+Hotkey("!+2", StopFollow)
 for key in WAND_TRIGGERS
     Hotkey("~" key, Wand)
 for key, keys in FOLLOWS
