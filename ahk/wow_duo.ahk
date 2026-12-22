@@ -54,9 +54,11 @@ STEP_MS := 60
 MIN_BRIGHT := 24
 
 ; The Priest's keys that Alt sends over. Not Z (Alt-Z hides the game's
-; interface), F4 (Alt-F4 closes the game), Tab, Space or Escape.
+; interface), F4 (Alt-F4 closes the game), Tab, Space or Escape. ' is Will
+; of the Forsaken, and the trinkets on Shift-' and Ctrl-', so we can break a
+; fear on the Priest from the Warrior.
 KEYS := ["1", "2", "3", "4", "5", "6", "-", "=",
-         "q", "e", "r", "t", "f", "g", "x", "c", "v", "b",
+         "q", "e", "r", "t", "f", "g", "x", "c", "v", "b", "'",
          "F1", "F2", "F3", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]
 ; Each key goes plain, with Shift and with Ctrl.
 MODS := ["", "+", "^"]
