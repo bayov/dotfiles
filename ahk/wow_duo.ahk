@@ -180,14 +180,8 @@ StopFollow(*) {
         Sleep(STEP_MS)
         ControlSend("{" STEP_KEY " up}", , "ahk_id " priest)
     }
-    Tip("Priest stops following")
 }
 
-; A short note by the mouse.
-Tip(text) {
-    ToolTip(text)
-    SetTimer(() => ToolTip(), -1200)
-}
 
 ; A Warrior damage key: it still reaches the Warrior, and the Priest wands.
 Wand(*) {
