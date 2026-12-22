@@ -16,6 +16,9 @@
 ; At most once every 2 seconds, and a wand press never stops a cast: the wand
 ; fires once the Priest is free.
 ;
+; A few Warrior keys also press a Priest key of their own (FOLLOWS): Rend puts
+; Shadow Word: Pain on the same mob. They still reach the Warrior.
+;
 ; BayovCORE (bayovui Modules/Duo.lua) draws a small dot in each game window's
 ; top left corner: magenta on the Warrior while our Priest is in its group, and
 ; cyan on the Priest. We send keys only while the active window shows the
@@ -47,6 +50,11 @@ MODS := ["", "+", "^"]
 WAND_TRIGGERS := ["q", "+q", "e", "+e", "r", "+r", "t", "+t"]
 WAND_KEY := "F9"
 WAND_EVERY_MS := 2000
+
+; Warrior key -> the Priest keys it also presses, in Send's notation.
+FOLLOWS := Map(
+    "^r", "!^{r}",  ; Rend -> Shadow Word: Pain on our focus's target
+)
 
 duo := false
 priest := 0
@@ -95,6 +103,9 @@ ToPriest(keys) {
     try ControlSend("{Blind}" keys, , "ahk_id " priest)
 }
 
+; A Warrior key that also presses a Priest key.
+Follower(keys) => (*) => ToPriest(keys)
+
 ; Alt with a key: the same to the Priest, and nothing to the Warrior.
 AltSender(mods, key) => (*) => ToPriest("!" mods "{" key "}")
 
@@ -118,6 +129,8 @@ for key in KEYS {
 }
 for key in WAND_TRIGGERS
     Hotkey("~" key, Wand)
+for key, keys in FOLLOWS
+    Hotkey("~" key, Follower(keys))
 HotIf()
 
 #SuspendExempt
