@@ -3,11 +3,18 @@
 #NoTrayIcon
 
 ;===================================
-; WoW duo: our Warrior's heal keys go to our Priest's window
+; WoW duo: our Warrior's Alt keys go to our Priest's window
 ;===================================
-; We play our Warrior and our Priest in two game windows at once. The Priest's
-; focus is the Warrior, and these keys in the Warrior's window heal it from the
-; Priest's window.
+; We play our Warrior and our Priest in two game windows at once, with the
+; Priest's focus on the Warrior. On the Priest, Alt means our focus: Alt-Q is
+; the big heal on the Warrior, Alt-F8 cures it, and Alt-R Smites what it fights.
+; So in the Warrior's window, Alt with any of the Priest's keys is sent to the
+; Priest's window as it is. The Warrior has no Alt binds of its own.
+;
+; The Warrior's damage keys (Q, E, R and T, plain or with Shift) also press the
+; Priest's F9, which wands our focus's target. They still reach the Warrior.
+; At most once every 2 seconds, and a wand press never stops a cast: the wand
+; fires once the Priest is free.
 ;
 ; BayovCORE (bayovui Modules/Duo.lua) draws a small dot in each game window's
 ; top left corner: magenta on the Warrior while our Priest is in its group, and
@@ -16,11 +23,9 @@
 ; keys. They go to the window with the cyan dot, or to the other game window
 ; when only one is open and we can't see its dot (it's covered, say).
 ;
-; A window in the background doesn't see that Shift or Ctrl is held. So the
-; Warrior's Shift and Ctrl keys go as keys of their own, and on a Priest
-; BayovCORE binds each one to the Priest's own key with that modifier: Insert
-; is the Priest's Shift-2, Home its Shift-3, and so on. PgDn is the small heal
-; at our focus, since the Priest's own Ctrl-3 is a raid mark.
+; Untested: whether a window in the background notices the Alt, Shift and Ctrl
+; we send. Try Alt-F8 on a diseased Warrior first: the cure should land on the
+; Warrior, not the Priest.
 ;
 ; Scroll Lock turns it off and on, for typing in chat.
 
@@ -30,23 +35,22 @@ PRIEST_DOT := 0x00FFFF
 ; HDR and colour filters move the colours a little.
 TOLERANCE := 48
 
-; Warrior key -> the key the Priest's window gets, and what it does there.
-SENDS := Map(
-    "1",   "1",       ; Renew
-    "2",   "2",       ; Penance / Prayer of Mending
-    "+2",  "Insert",  ; Flash Heal
-    "3",   "3",       ; big heal
-    "+3",  "Home",    ; medium heal
-    "^3",  "PgDn",    ; small heal
-    "4",   "4",       ; Power Word: Shield
-    "+4",  "PgUp",    ; wand what our focus fights
-    "+F7", "Delete",  ; Dispel Magic
-    "+F12", "End",    ; drink
-    "F11", "F11",     ; follow our focus
-)
+; The Priest's keys that Alt sends over. Not Z (Alt-Z hides the game's
+; interface), F4 (Alt-F4 closes the game), Tab, Space or Escape.
+KEYS := ["1", "2", "3", "4", "5", "6", "-", "=",
+         "q", "e", "r", "t", "f", "g", "x", "c", "v", "b",
+         "F1", "F2", "F3", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]
+; Each key goes plain, with Shift and with Ctrl.
+MODS := ["", "+", "^"]
+
+; The Warrior's damage keys that also wand, and the Priest key that wands.
+WAND_TRIGGERS := ["q", "+q", "e", "+e", "r", "+r", "t", "+t"]
+WAND_KEY := "F9"
+WAND_EVERY_MS := 2000
 
 duo := false
 priest := 0
+lastWand := 0
 
 ; Does window `hwnd` show the dot of `color` in its top left corner? It has to
 ; be on screen there, since we read the screen's pixels.
@@ -86,21 +90,34 @@ Check() {
     duo := found != 0
 }
 
-ToPriest(key) {
-    ; {Blind} leaves Shift and Ctrl as they are, so the Warrior's window never
-    ; sees them let go. The Priest binds each key with and without them.
-    try ControlSend("{Blind}{" key "}", , "ahk_id " priest)
+; Sends `keys` (in Send's notation, like "!+{q}") to the Priest's window.
+ToPriest(keys) {
+    try ControlSend("{Blind}" keys, , "ahk_id " priest)
 }
 
-SendsTo(key) => (*) => ToPriest(key)
+; Alt with a key: the same to the Priest, and nothing to the Warrior.
+AltSender(mods, key) => (*) => ToPriest("!" mods "{" key "}")
+
+; A Warrior damage key: it still reaches the Warrior, and the Priest wands.
+Wand(*) {
+    global lastWand
+    if A_TickCount - lastWand < WAND_EVERY_MS
+        return
+    lastWand := A_TickCount
+    ToPriest("{" WAND_KEY "}")
+}
 
 CoordMode("Pixel", "Screen")
 SetTimer(Check, 250)
 Check()
 
 HotIf((*) => duo && WinActive(WOW))
-for from, to in SENDS
-    Hotkey(from, SendsTo(to))
+for key in KEYS {
+    for mods in MODS
+        Hotkey("!" mods key, AltSender(mods, key))
+}
+for key in WAND_TRIGGERS
+    Hotkey("~" key, Wand)
 HotIf()
 
 #SuspendExempt
