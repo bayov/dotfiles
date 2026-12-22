@@ -19,8 +19,8 @@
 ; Alt-2 makes the Priest follow the Warrior, and stop again: 2 is the
 ; "# Follow" macro on every character, which focuses and follows our other
 ; account. The game has no command to stop following, only moving stops it.
-; So while the Priest's dot is yellow (it's following), Alt-2 sends it a short
-; step back instead. Its focus stays the Warrior either way.
+; So while the Priest follows (the Warrior's dot is blue, the Priest's yellow),
+; Alt-2 sends it a short step back instead. Its focus stays the Warrior either way.
 ;
 ; A few Warrior keys also press a Priest key of their own (FOLLOWS): Rend puts
 ; Shadow Word: Pain on the same mob. They still reach the Warrior.
@@ -48,6 +48,10 @@ LEAD_DOT := 0xFF00FF
 PRIEST_DOT := 0x00FFFF
 ; The Priest's dot while it follows someone.
 FOLLOW_DOT := 0xFFFF00
+; The Warrior's dot while our Priest follows someone. With both games on one
+; screen the Warrior's window covers the Priest's dot, so the Priest's game
+; tells the Warrior's, whose dot is always on screen.
+LEAD_FOLLOWED_DOT := 0x0000FF
 ; The Priest's key that steps back (the game's Move Backward), and how long
 ; we hold it. Any move stops a follow.
 STEP_KEY := "s"
@@ -107,6 +111,8 @@ DotKind(rgb) {
     top := Max(r, g, b)
     if top < MIN_BRIGHT
         return ""
+    if b >= top * 0.6 && r <= top * 0.35 && g <= top * 0.35
+        return "b"
     hi := top * 0.6, lo := top * 0.35
     if r >= hi && b >= hi && g <= lo
         return "m"
@@ -125,7 +131,7 @@ Check() {
     active := WinActive(WOW)
     if active
         lastWow := active
-    if !active || !HasDot(active, LEAD_DOT) {
+    if !active || !(HasDot(active, LEAD_DOT) || HasDot(active, LEAD_FOLLOWED_DOT)) {
         duo := false
         return
     }
@@ -175,12 +181,13 @@ Follower(follow) => (*) => ToPriest(AltKeys(follow[1], follow[2]))
 AltSender(mods, key) => (*) => ToPriest(AltKeys(mods, key))
 
 ; Alt-2: the Priest follows the Warrior, or stops when it already follows.
-; We can only tell while its dot is on screen. When we can't see it, we send 2.
+; The Warrior's blue dot says so, or the Priest's yellow one when it's on
+; screen. When neither says so, we send 2.
 ;
 ; The step waits until we let go of Alt (a second at most). With Alt still
 ; held, the Priest's game took the S as Alt-S, which isn't Move Backward.
 FollowToggle(*) {
-    if HasDot(priest, FOLLOW_DOT) {
+    if HasDot(WinActive(WOW), LEAD_FOLLOWED_DOT) || HasDot(priest, FOLLOW_DOT) {
         KeyWait("Alt", "T1")
         try {
             ControlSend("{" STEP_KEY " down}", , "ahk_id " priest)
