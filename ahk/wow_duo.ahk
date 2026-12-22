@@ -152,16 +152,28 @@ AltSender(mods, key) => (*) => ToPriest(AltKeys(mods, key))
 
 ; Alt-2: the Priest follows the Warrior, or stops when it already follows.
 ; We can only tell while its dot is on screen. When we can't see it, we send 2.
+;
+; The step waits until we let go of Alt (a second at most). With Alt still
+; held, the Priest's game took the S as Alt-S, which isn't Move Backward.
 FollowToggle(*) {
     if HasDot(priest, FOLLOW_DOT) {
+        KeyWait("Alt", "T1")
         try {
-            ControlSend("{Blind}{" STEP_KEY " down}", , "ahk_id " priest)
+            ControlSend("{" STEP_KEY " down}", , "ahk_id " priest)
             Sleep(STEP_MS)
-            ControlSend("{Blind}{" STEP_KEY " up}", , "ahk_id " priest)
+            ControlSend("{" STEP_KEY " up}", , "ahk_id " priest)
         }
+        Tip("Priest stops following")
     } else {
         ToPriest(AltKeys("", "2"))
+        Tip("Priest follows")
     }
+}
+
+; A short note by the mouse.
+Tip(text) {
+    ToolTip(text)
+    SetTimer(() => ToolTip(), -1200)
 }
 
 ; A Warrior damage key: it still reaches the Warrior, and the Priest wands.
