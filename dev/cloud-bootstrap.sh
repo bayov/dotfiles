@@ -67,8 +67,39 @@ link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md" || home_read_only=1
 # folder it starts in. So we append the list of personal skills to the
 # instructions, with the path of each SKILL.md, and the agent reads the one
 # that fits the task.
+# One line per skill: its SKILL.md path and description. Slash-only skills
+# (disable-model-invocation in Claude) say so, because Codex doesn't read that.
+list_skills() {
+	local skill desc
+	for skill in "$@"; do
+		[ -f "$skill" ] || continue
+		desc="$(sed -n 's/^description: *//p' "$skill" | head -1)"
+		if grep -q '^disable-model-invocation: *true' "$skill"; then
+			desc="(only when the user names it) $desc"
+		fi
+		printf -- '- `%s`: %s\n' "$skill" "$desc"
+	done
+}
+
+# The repo's own skills. Symlinked ones are the personal skills that
+# link_repo_skills adds, and they are already listed above.
+repo_skill_list() {
+	local repo=$1 dir="" d
+	if [ -e "$repo/.claude/skills" ]; then
+		dir="$(cd "$repo/.claude/skills" && pwd -P)"
+	elif [ -d "$repo/.agents/skills" ]; then
+		dir="$(cd "$repo/.agents/skills" && pwd -P)"
+	fi
+	[ -n "$dir" ] || return 0
+	for d in "$dir"/*/; do
+		d="${d%/}"
+		[ -L "$d" ] || list_skills "$d/SKILL.md"
+	done
+}
+
 write_workspace_agents_md() {
-	local out=$1 skill desc
+	local out=$1 ws repo
+	ws="$(dirname "$out")"
 	{
 		cat "$DOTFILES/config/AGENTS.md"
 		# Chats don't see the environment's Start skill, so the PATH hint for
@@ -78,16 +109,25 @@ write_workspace_agents_md() {
 			printf 'The setup installs CLIs (`gh`, `pup` for Datadog, `lq` for Linear) in\n'
 			printf '`%s`. Run `export PATH="%s:$PATH"` in each shell before using them.\n' "$AGENT_BIN" "$AGENT_BIN"
 		fi
-		printf '\n## Personal skills\n\n'
-		printf 'These skills are not registered in this environment. When a task fits\n'
-		printf 'one, or the user names it (e.g. "/phrasing"), read its SKILL.md and follow\n'
-		printf 'it. Paths inside a skill are relative to its folder.\n\n'
-		for skill in "$DOTFILES"/home/.agents/skills/*/SKILL.md; do
-			desc="$(sed -n 's/^description: *//p' "$skill" | head -1)"
-			printf -- '- `%s`: %s\n' "$skill" "$desc"
+		printf '\n## Skills\n\n'
+		printf 'Skills are not registered in this environment, because chats start in\n'
+		printf '%s and not inside a repo. When a task fits one, or the user names it\n' "$ws"
+		printf '(e.g. "/phrasing"), read its SKILL.md and follow it. Paths inside a\n'
+		printf 'skill are relative to its folder.\n\n### Personal\n\n'
+		list_skills "$DOTFILES"/home/.agents/skills/*/SKILL.md
+		# Chats also don't load a repo's own AGENTS.md, for the same reason.
+		for repo in "$ws"/*/; do
+			repo="${repo%/}"
+			[ -d "$repo/.git" ] || continue
+			printf '\n### %s\n\n' "$(basename "$repo")"
+			if [ -f "$repo/AGENTS.md" ] || [ -f "$repo/CLAUDE.md" ]; then
+				printf 'Before working in this repo, read `%s/AGENTS.md` (or CLAUDE.md), and\n' "$repo"
+				printf 'the AGENTS.md of each folder you change.\n\n'
+			fi
+			repo_skill_list "$repo"
 		done
 	} >"$out.tmp" && rm -rf "$out" && mv "$out.tmp" "$out" &&
-		log "wrote $out with $(grep -c '/SKILL.md`' "$out") personal skills" ||
+		log "wrote $out with $(grep -c '/SKILL.md`' "$out") skills" ||
 		log "could not write $out"
 }
 if [ -n "${home_read_only:-}" ]; then
