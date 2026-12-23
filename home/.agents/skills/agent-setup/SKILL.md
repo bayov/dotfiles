@@ -75,7 +75,7 @@ it.
 |---|---|---|
 | `git`, `gh` | logged in | `gh` installed by bootstrap. Auth from the platform's GitHub integration. |
 | `jj` | used | not used |
-| `pup` (Datadog) | Personal Access Token from the keychain item `datadog-pat`, exported as `DD_ACCESS_TOKEN` by fish. Expires yearly. Fallback: `pup auth login`, kept in `~/.config/pup` so the Codex sandbox can read it | Secrets `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, with a read-only app key |
+| `pup` (Datadog) | Personal Access Token from the keychain item `datadog-pat`, exported as `DD_ACCESS_TOKEN` by fish. Expires yearly. Fallback: `pup auth login`, kept in `~/.config/pup` so the Codex sandbox can read it | The same PAT as a network secret (`Authorization: Bearer`, host `api.datadoghq.com`). Env vars `DD_SITE=datadoghq.com` and `DD_ACCESS_TOKEN=proxy-injected`, so pup sends the header |
 | `terraform` | full | `fmt` and `validate` only |
 | `aws`, `kubectl`, `helm`, `psql` | prod access | **never**. Prod creds stay local. |
 

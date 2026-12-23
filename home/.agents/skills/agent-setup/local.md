@@ -17,7 +17,7 @@ Read 2026-12-21.
 - Update with `npm i -g @openai/codex`. Log in with `codex login`.
 - `~/.codex` links to dotfiles. Only `AGENTS.md`, `config.toml` and
   `hooks.json` are tracked.
-- Model `gpt-6-astra`. The account offers `gpt-6-astra`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` and `gpt-reserve` (2026-12-23), and rejects `gpt-6.3-astra`.
+- Model `gpt-6.3-astra`. An old CLI only offers older models and rejects newer ones with "model_not_in_accessible_catalog", so update it first (`npm i -g @openai/codex`). 0.154 lacked 6.3, and 0.180 has it (2026-12-23).
   Test a model with a one-line `codex exec` before using it.
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir
   has no `AGENTS.md`.

@@ -78,6 +78,10 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
   example `DD-API-KEY` for `api.datadoghq.com`). The proxy adds the header.
   Programs never see the value, and env vars don't hold it. In the setup
   script, prefix a command that needs it with `with-network-secrets`.
+  Tested 2026-12-23: the proxy replaces a placeholder value in the same header
+  and adds the header when it's missing. Only one secret is sent per host, so a
+  service that needs two headers (Datadog API key plus app key) needs a single
+  token instead (a Datadog PAT as `Authorization: Bearer`).
 - **Env vars:** not secret.
 
 ### Using it
@@ -101,4 +105,9 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   - HTTP secrets: the proxy swaps a placeholder for the real value.
 - Repo skills load. Whether `AGENTS.md`, connectors and MCP work there is
   **unverified**.
+- Not set up yet (2026-12-23): the environment picker says "Connect GitHub to
+  see your environments". Connecting needs the user's OAuth approval, and
+  maybe a `cato-aisecurity` org approval.
+- Datadog plan: the same PAT as a network secret with Allowed domains
+  `api.datadoghq.com`. The docs don't say how programs find the placeholder.
 - Shares the CLI's budget. Cloud tasks may cost more.

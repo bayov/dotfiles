@@ -111,6 +111,9 @@ plugins = []
 mcp_servers = []
 # The cloud GitHub proxy rejects GraphQL, so skills must use `gh api` (REST).
 github_graphql = false
+# Datadog: the `agents` PAT as a network secret on the haka environment, plus
+# env DD_SITE and DD_ACCESS_TOKEN=proxy-injected so pup sends the header.
+datadog = "network-secret"
 
 [agents.codex-cloud]
 product = "codex"

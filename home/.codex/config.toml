@@ -1,6 +1,6 @@
 # Managed by dotfiles. Runtime state, auth, history, logs, and caches are not tracked.
 
-model = "gpt-6-astra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "xhigh"
 approvals_reviewer = "guardian_subagent"
 service_tier = "fast"
