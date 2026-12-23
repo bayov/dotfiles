@@ -1,0 +1,4 @@
+# Link only config.yaml, not the folder. pup writes its login tokens next to
+# it, and they must stay out of the repo.
+[[link]]
+linker = "spread"

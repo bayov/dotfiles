@@ -141,8 +141,12 @@ source = "https://github.com/anthropics/claude-plugins-official.git"
 
 # Parity with Claude, which runs with full network: let jj/gh/package managers
 # reach the network inside the workspace-write sandbox without an approval.
+#
+# pup keeps its Datadog login in ~/.config/pup and rewrites it each time it
+# refreshes the hourly token, so that folder must be writable too.
 [sandbox_workspace_write]
 network_access = true
+writable_roots = ["/Users/hagai.akibayov/.config/pup"]
 
 [hooks.state]
 

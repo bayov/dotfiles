@@ -1,0 +1,5 @@
+# Keep the OAuth login in ~/.config/pup instead of the macOS keychain.
+#
+# The Codex sandbox blocks keychain access, so with keychain storage pup is
+# logged out inside Codex. A file (mode 0600) works for every local agent.
+token_storage: file
