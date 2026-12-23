@@ -75,7 +75,7 @@ write_workspace_agents_md() {
 		# the CLIs we install (gh, pup) goes here.
 		if [ -n "${AGENT_BIN:-}" ]; then
 			printf '\n## Cloud CLIs\n\n'
-			printf 'The setup installs CLIs (`gh`, `pup` for Datadog, and others) in\n'
+			printf 'The setup installs CLIs (`gh`, `pup` for Datadog, `lq` for Linear) in\n'
 			printf '`%s`. Run `export PATH="%s:$PATH"` in each shell before using them.\n' "$AGENT_BIN" "$AGENT_BIN"
 		fi
 		printf '\n## Personal skills\n\n'
@@ -206,6 +206,12 @@ install_release pup \
 	"pup_${PUP_VERSION}_Linux_${ARCH_UPPER}.tar.gz" \
 	"pup_${PUP_VERSION}_checksums.txt" \
 	pup
+
+# lq (Linear GraphQL): a script in dotfiles, so we link it. It needs jq. Auth
+# comes from LINEAR_API_KEY, a placeholder the cloud's network proxy replaces
+# with the real key.
+link "$DOTFILES/home/.local/bin/lq" "$BIN/lq" || true
+command -v jq >/dev/null 2>&1 || log "jq is missing, lq won't work"
 
 # Check the result against config/agents.toml. It reports, it doesn't fail the
 # setup, so a drifted item never blocks a cloud session from starting.

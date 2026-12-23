@@ -25,7 +25,7 @@ skills = "home/.agents/skills"
 # Repo skill folders we expect in the repos the agents work in.
 repo_skills = ["haka:.agents/skills", "notes:92-agent-skills"]
 # CLIs every agent may use. Cloud gets them from dev/cloud-bootstrap.sh.
-clis = ["git", "gh", "pup"]
+clis = ["git", "gh", "pup", "lq"]
 
 # Local checkouts agent-doctor scans for repo instructions and MCP servers.
 [repos]

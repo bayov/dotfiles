@@ -76,6 +76,7 @@ it.
 | `git`, `gh` | logged in | `gh` installed by bootstrap. Auth from the platform's GitHub integration. |
 | `jj` | used | not used |
 | `pup` (Datadog) | Personal Access Token from the keychain item `datadog-pat`, exported as `DD_ACCESS_TOKEN` by fish. Expires yearly. Fallback: `pup auth login`, kept in `~/.config/pup` so the Codex sandbox can read it | The same PAT as a network secret (`Authorization: Bearer`, host `api.datadoghq.com`). Env vars `DD_SITE=datadoghq.com` and `DD_ACCESS_TOKEN=proxy-injected`, so pup sends the header |
+| `lq` (Linear) | Token in `~/.config/linear` | Linear API key as a network secret on `api.linear.app` (raw key, no `Bearer`). Env `LINEAR_API_KEY` holds a placeholder, and the proxy sends the real key |
 | `terraform` | full | `fmt` and `validate` only |
 | `aws`, `kubectl`, `helm`, `psql` | prod access | **never**. Prod creds stay local. |
 
