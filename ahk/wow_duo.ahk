@@ -11,11 +11,6 @@
 ; So in the Warrior's window, Alt with any of the Priest's keys is sent to the
 ; Priest's window as it is. The Warrior has no Alt binds of its own.
 ;
-; The Warrior's damage keys (Q, E, R and T, plain or with Shift) also press the
-; Priest's F9, which wands our focus's target. They still reach the Warrior.
-; At most once every 2 seconds, and a wand press never stops a cast: the wand
-; fires once the Priest is free.
-;
 ; Alt-2 makes the Priest follow the Warrior: 2 is the "# Follow" macro on every
 ; character, which focuses and follows our other account. Alt-Shift-2 stops it.
 ; The game has no command to stop following, only moving stops it, so that's
@@ -63,11 +58,6 @@ KEYS := ["1", "2", "3", "4", "5", "6", "-", "=",
 ; Each key goes plain, with Shift and with Ctrl.
 MODS := ["", "+", "^"]
 
-; The Warrior's damage keys that also wand, and the Priest key that wands.
-WAND_TRIGGERS := ["q", "+q", "e", "+e", "r", "+r", "t", "+t"]
-WAND_KEY := "F9"
-WAND_EVERY_MS := 2000
-
 ; Warrior key -> the Priest keys it also presses, in Send's notation.
 FOLLOWS := Map(
     "^r", ["^", "r"],  ; Rend -> Alt-Ctrl-R, Shadow Word: Pain on our focus's target
@@ -78,7 +68,6 @@ SWITCH_KEY := "F22"
 
 duo := false
 priest := 0
-lastWand := 0
 ; The game window we were in last, for F22 pressed outside the game.
 lastWow := 0
 
@@ -185,15 +174,6 @@ StopFollow(*) {
 }
 
 
-; A Warrior damage key: it still reaches the Warrior, and the Priest wands.
-Wand(*) {
-    global lastWand
-    if A_TickCount - lastWand < WAND_EVERY_MS
-        return
-    lastWand := A_TickCount
-    ToPriest("{" WAND_KEY "}")
-}
-
 ; F22: the other game window, or the one we were in last.
 SwitchWow(*) {
     global lastWow
@@ -230,8 +210,6 @@ for key in KEYS {
         Hotkey("!" mods key, AltSender(mods, key))
 }
 Hotkey("!+2", StopFollow)
-for key in WAND_TRIGGERS
-    Hotkey("~" key, Wand)
 for key, keys in FOLLOWS
     Hotkey("~" key, Follower(keys))
 HotIf()
