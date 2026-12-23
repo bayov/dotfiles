@@ -117,6 +117,8 @@ datadog = "network-secret"
 # Linear: the personal API key as a network secret on api.linear.app (header
 # Authorization, no prefix), plus env LINEAR_API_KEY=proxy-injected for lq.
 linear = "network-secret"
+# Slack: the claude.ai Slack connector reaches cloud sessions as mcp__Slack__*.
+slack = "connector"
 
 [agents.codex-cloud]
 product = "codex"
@@ -134,6 +136,8 @@ mcp_servers = []
 # (api.linear.app): the env var holds a placeholder that the proxy swaps.
 datadog = "http-secret"
 linear = "http-secret"
+# Slack: the account's Slack app reaches cloud chats as mcp__codex_apps__slack_*.
+slack = "app"
 
 # ---------------------------------------------------------------------------
 # Proactive agents (configured in their apps, nothing to link)
