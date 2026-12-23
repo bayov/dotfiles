@@ -17,7 +17,7 @@ Read 2026-12-21.
 - Update with `npm i -g @openai/codex`. Log in with `codex login`.
 - `~/.codex` links to dotfiles. Only `AGENTS.md`, `config.toml` and
   `hooks.json` are tracked.
-- Model `gpt-6.3-astra`. The account rejects `gpt-5.5` and `gpt-6.2-sol`.
+- Model `gpt-6-astra`. The account offers `gpt-6-astra`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` and `gpt-reserve` (2026-12-23), and rejects `gpt-6.3-astra`.
   Test a model with a one-line `codex exec` before using it.
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir
   has no `AGENTS.md`.
