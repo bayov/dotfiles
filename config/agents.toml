@@ -114,6 +114,9 @@ github_graphql = false
 # Datadog: the `agents` PAT as a network secret on the haka environment, plus
 # env DD_SITE and DD_ACCESS_TOKEN=proxy-injected so pup sends the header.
 datadog = "network-secret"
+# Linear: the personal API key as a network secret on api.linear.app (header
+# Authorization, no prefix), plus env LINEAR_API_KEY=proxy-injected for lq.
+linear = "network-secret"
 
 [agents.codex-cloud]
 product = "codex"
@@ -127,6 +130,10 @@ skills = []
 vcs = "git"
 plugins = []
 mcp_servers = []
+# HTTP secrets DD_ACCESS_TOKEN (api.datadoghq.com) and LINEAR_API_KEY
+# (api.linear.app): the env var holds a placeholder that the proxy swaps.
+datadog = "http-secret"
+linear = "http-secret"
 
 # ---------------------------------------------------------------------------
 # Proactive agents (configured in their apps, nothing to link)
