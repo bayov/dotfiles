@@ -101,9 +101,24 @@ done
 # CLIs from their GitHub releases, checked against the release checksums. We
 # install to /usr/local/bin when we can, because agent sessions may not have
 # ~/.local/bin on PATH.
-BIN=/usr/local/bin
-[ -w "$BIN" ] || BIN="$HOME/.local/bin"
-mkdir -p "$BIN"
+#
+# AGENT_BIN picks the folder instead. Codex cloud needs it, because there the
+# home folder can be read-only and only /workspace is writable, so its setup
+# script passes a folder its startup instructions put on PATH.
+pick_bin() {
+	local dir
+	for dir in ${AGENT_BIN:-} /usr/local/bin "$HOME/.local/bin"; do
+		mkdir -p "$dir" 2>/dev/null && [ -w "$dir" ] && {
+			echo "$dir"
+			return
+		}
+	done
+	return 1
+}
+BIN="$(pick_bin)" || {
+	log "no writable folder for CLIs, set AGENT_BIN"
+	exit 0
+}
 export PATH="$BIN:$PATH"
 
 case "$(uname -m)" in

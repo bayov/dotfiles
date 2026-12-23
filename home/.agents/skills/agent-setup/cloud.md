@@ -10,7 +10,8 @@ change it. Then the setup script is:
 ```sh
 d=$(find / -maxdepth 4 -path '*/dotfiles/dev/cloud-bootstrap.sh' -not -path '/proc/*' 2>/dev/null | head -1)
 if [ -z "$d" ]; then
-  git clone --depth 1 https://github.com/bayov/dotfiles ~/dotfiles && d=~/dotfiles/dev/cloud-bootstrap.sh
+  dst=~/dotfiles; [ -w ~ ] || dst=/workspace/.dotfiles
+  git clone --depth 1 https://github.com/bayov/dotfiles "$dst" && d="$dst/dev/cloud-bootstrap.sh"
 fi
 [ -n "$d" ] && bash "$d"
 echo "setup ran in $(pwd)"
@@ -18,7 +19,9 @@ exit 0
 ```
 
 It finds the attached dotfiles, or clones it when it isn't attached. A failing
-setup script stops sessions from starting, so it always exits 0.
+setup script stops sessions from starting, so it always exits 0. In Codex,
+wrap it in `( ... ) || true` above the repo setup, and run the bootstrap with
+`AGENT_BIN=<a folder on the agent's PATH>`.
 
 It does this:
 
@@ -105,9 +108,14 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   - HTTP secrets: the proxy swaps a placeholder for the real value.
 - Repo skills load. Whether `AGENTS.md`, connectors and MCP work there is
   **unverified**.
-- Not set up yet (2026-12-23): the environment picker says "Connect GitHub to
-  see your environments". Connecting needs the user's OAuth approval, and
-  maybe a `cato-aisecurity` org approval.
-- Datadog plan: the same PAT as a network secret with Allowed domains
-  `api.datadoghq.com`. The docs don't say how programs find the placeholder.
+- Environment `haka` (2026-12-23): the 4 haka repos, unrestricted network,
+  HTTP secret `DD_ACCESS_TOKEN` (the Datadog PAT, domain `api.datadoghq.com`)
+  and env `DD_SITE`. The program gets a placeholder in the env var with the
+  secret's key, and the proxy swaps in the real value.
+- Creating an environment starts a setup chat that drafts an install script
+  and startup instructions. Review its draft before "Save and publish". Edits
+  in the side panel conflict with an unsaved draft, so publish or discard first.
+- Inside a chat the home folder is read-only and only `/workspace` is
+  writable. The automatic approval reviewer refuses to rerun setup with more
+  access.
 - Shares the CLI's budget. Cloud tasks may cost more.
