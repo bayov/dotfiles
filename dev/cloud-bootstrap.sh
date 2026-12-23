@@ -34,10 +34,12 @@ log() { printf '[cloud-bootstrap] %s\n' "$*"; }
 
 link() {
 	# link <target> <link path>: replace whatever is at <link path>.
-	mkdir -p "$(dirname "$2")"
-	rm -rf "$2"
-	ln -s "$1" "$2"
-	log "linked $2 -> $1"
+	if mkdir -p "$(dirname "$2")" 2>/dev/null && rm -rf "$2" 2>/dev/null &&
+		ln -s "$1" "$2" 2>/dev/null; then
+		log "linked $2 -> $1"
+	else
+		log "could not link $2 (read-only?)"
+	fi
 }
 
 # Markers read by pybayov.machine and dev/link.tags.toml.
