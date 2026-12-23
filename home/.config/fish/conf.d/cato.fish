@@ -19,3 +19,14 @@ set -gx NODE_EXTRA_CA_CERTS $HOME/CatoNetworksTrustedRootCA.pem
 
 # Mise - polyglot runtime manager (https://mise.jdx.dev)
 status is-interactive && mise activate fish | source
+
+# Datadog Personal Access Token for pup and the coding agents (Claude and
+# Codex inherit it).
+#
+# The token lives in the macOS keychain, never in this repo. It expires after
+# at most a year. When it's set, pup uses it in place of its OAuth login, so we
+# skip it when it isn't stored and pup falls back to `pup auth login`.
+set -gx DD_SITE datadoghq.com
+if set -l token (security find-generic-password -s datadog-pat -w 2>/dev/null)
+    set -gx DD_ACCESS_TOKEN $token
+end
