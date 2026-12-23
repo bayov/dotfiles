@@ -1,12 +1,18 @@
 ---
 name: agent-setup
-description: Set up a new coding agent, or change what an agent gets (instructions, skills, jj or git, MCP servers, plugins, connectors, hooks, cloud environments). Covers Claude Code, Codex and Cursor, local and cloud, and proactive agents (OpenAI dots, Claude Duet). Use when the user asks to add, configure, check or compare agents, or to add or remove an MCP server, plugin or connector.
+description: Use whenever the agent setup changes. That means integrating a new service or tool ("integrate X", "set up Slack"), adding or changing a CLI, token, API key, secret or network secret ("add a token"), a skill ("new skill"), AGENTS.md, CLAUDE.md or global instructions, an MCP server, plugin, connector or hook, or a cloud environment (setup script, env vars, secrets). Also use to set up, check or compare any agent (Claude Code, Codex or Cursor, local or cloud, and proactive agents like OpenAI dots or Claude Duet). It keeps Claude Code and Codex, local and cloud, in sync through `config/agents.toml`, so any workflow runs from any of them.
 ---
 
 # Agent setup
 
 Every agent (local, cloud or proactive) should get the same instructions and
 skills, and only the MCP servers, plugins and connectors we chose for it.
+
+## Keep all four in sync
+
+We run Claude Code and Codex, each local and cloud. Every change goes to all
+four, or `agents.toml` says why one is left out (for example, prod creds stay
+local). Then test it in each environment it applies to.
 
 ## The files
 
