@@ -203,6 +203,8 @@ install_release pup \
 # Check the result against config/agents.toml. It reports, it doesn't fail the
 # setup, so a drifted item never blocks a cloud session from starting.
 if command -v python3 >/dev/null 2>&1; then
-	python3 "$DOTFILES/dev/agent-doctor.py" --where cloud || log "agent-doctor found differences (see above)"
+	# With a read-only home we're in Codex cloud, where the Claude cloud checks
+	# can only fail.
+	python3 "$DOTFILES/dev/agent-doctor.py" --where cloud ${home_read_only:+--agent codex-cloud} || log "agent-doctor found differences (see above)"
 fi
 exit 0

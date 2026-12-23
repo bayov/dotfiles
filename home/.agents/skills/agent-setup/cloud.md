@@ -110,8 +110,7 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   - Install script: the bootstrap, then the repo's dependencies.
   - Network: package managers plus the domains the CLIs need.
   - HTTP secrets: the proxy swaps a placeholder for the real value.
-- Repo skills load. Whether `AGENTS.md`, connectors and MCP work there is
-  **unverified**.
+- Connectors and MCP there are **unverified**.
 - Environment `haka` (2026-12-23): the 4 haka repos, unrestricted network,
   HTTP secret `DD_ACCESS_TOKEN` (the Datadog PAT, domain `api.datadoghq.com`)
   and env `DD_SITE`. The program gets a placeholder in the env var with the
@@ -122,4 +121,17 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
 - Inside a chat the home folder is read-only and only `/workspace` is
   writable. The automatic approval reviewer refuses to rerun setup with more
   access.
+- `/workspace/.agents`, `.codex`, `.git` and `.aws` are read-only mounts, on
+  purpose. Skills register only at chat start, from the folder the chat starts
+  in (`/workspace`), so repo and personal skills don't register. The bootstrap
+  writes `/workspace/AGENTS.md` (global instructions plus a list of personal
+  skills with their SKILL.md paths), and that file does load.
+- Plain "Save" in the environment page doesn't rerun the install. Use "..." >
+  "Continue setup", let the setup chat rerun the install, then "Save and
+  publish". `/workspace` stays between installs.
+- The Start skill reaches the setup chat. A normal chat didn't see it (2026-12-23),
+  so it holds no instructions the agent must follow. Put those in
+  `/workspace/AGENTS.md`.
+- pup is in `/workspace/.onboarding/bin`, which is on PATH only after the Start
+  skill activation. Datadog works once it's on PATH.
 - Shares the CLI's budget. Cloud tasks may cost more.

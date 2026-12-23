@@ -119,8 +119,11 @@ datadog = "network-secret"
 product = "codex"
 where = "cloud"
 role = "worker"
-instructions = ["~/.codex/AGENTS.md"]
-skills = ["~/.agents/skills"]
+# Chats there have a read-only home and a read-only /workspace/.agents, so
+# nothing is linked. The bootstrap writes /workspace/AGENTS.md instead: the
+# global instructions plus a list of personal skills with their paths.
+instructions = []
+skills = []
 vcs = "git"
 plugins = []
 mcp_servers = []
