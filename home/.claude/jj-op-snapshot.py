@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env -S uv run --no-cache --script
 # /// script
 # requires-python = ">=3.11"
 # ///
@@ -16,6 +16,9 @@ Keeps at most MAX_ENTRIES newest entries per workspace.
 The first argument names the agent and picks the subdirectory ("claude" when
 omitted), so Codex runs it as `jj-op-snapshot.py codex` and its snapshots land
 under .../agent-jj-op-ids/codex/ without mixing with Claude's.
+
+The shebang runs uv with --no-cache because the uv cache is read-only inside
+the Codex sandbox, and uv then fails before this script even starts.
 """
 
 import json
@@ -126,4 +129,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # A snapshot is a convenience, so it must never block a prompt. When Codex
+    # runs `claude -p` inside its sandbox, ~/.local/share is read-only and the
+    # write fails. We skip the snapshot then.
+    try:
+        main()
+    except OSError:
+        pass
