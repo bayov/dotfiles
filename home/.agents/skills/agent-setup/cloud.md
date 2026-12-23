@@ -110,6 +110,8 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   - Install script: the bootstrap, then the repo's dependencies.
   - Network: package managers plus the domains the CLIs need.
   - HTTP secrets: the proxy swaps a placeholder for the real value.
+- GitHub: Codex sets `GH_TOKEN` for the managed account. `gh` REST, GraphQL
+  (`gh pr list`) and `git push` all work, unlike Claude cloud (2026-12-23).
 - Connectors and MCP there are **unverified**.
 - Environment `haka` (2026-12-23): the 4 haka repos, unrestricted network,
   HTTP secret `DD_ACCESS_TOKEN` (the Datadog PAT, domain `api.datadoghq.com`)
