@@ -8,17 +8,21 @@ Attach `dotfiles` to the environment like any other repo, so sessions can also
 change it. Then the setup script is:
 
 ```sh
-d=$(find / -maxdepth 4 -path '*/dotfiles/dev/cloud-bootstrap.sh' -not -path '/proc/*' 2>/dev/null | head -1)
+d=$(find / -maxdepth 4 -path '*dotfiles/dev/cloud-bootstrap.sh' -not -path '/proc/*' 2>/dev/null | head -1)
 if [ -z "$d" ]; then
   dst=~/dotfiles; [ -w ~ ] || dst=/workspace/.dotfiles
   git clone --depth 1 https://github.com/bayov/dotfiles "$dst" && d="$dst/dev/cloud-bootstrap.sh"
 fi
+[ -n "$d" ] && git -C "${d%/dev/cloud-bootstrap.sh}" pull -q --ff-only
 [ -n "$d" ] && bash "$d"
 echo "setup ran in $(pwd)"
 exit 0
 ```
 
-It finds the attached dotfiles, or clones it when it isn't attached. A failing
+It finds the attached dotfiles, or clones it when it isn't attached. The
+pattern has no `/` before `dotfiles`, so it also finds `/workspace/.dotfiles`.
+Codex keeps `/workspace` between installs, so the pull matters: without it the
+bootstrap from the first install keeps running. A failing
 setup script stops sessions from starting, so it always exits 0. In Codex,
 wrap it in `( ... ) || true` above the repo setup, and run the bootstrap with
 `AGENT_BIN=<a folder on the agent's PATH>`.

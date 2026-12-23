@@ -57,14 +57,34 @@ link "$DOTFILES/home/.agents/skills" "$HOME/.claude/skills"
 link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md" || home_read_only=1
 
 # Codex cloud chats have a read-only home and start in /workspace, the folder
-# that holds the repos (and our clone). Codex reads AGENTS.md and
-# .agents/skills from the folder it starts in, so we put them there. We skip
-# this when the home links worked, because Claude also reads CLAUDE.md files
-# in parent folders and would get the instructions twice.
+# that holds the repos (and our clone). Codex reads AGENTS.md from the folder
+# it starts in, so we write the instructions there. We skip this when the home
+# links worked, because Claude also reads CLAUDE.md files in parent folders and
+# would get the instructions twice.
+#
+# Skills can't go there the same way. Codex mounts /workspace/.agents
+# read-only, and it only registers skills at the start of a chat, from the
+# folder it starts in. So we append the list of personal skills to the
+# instructions, with the path of each SKILL.md, and the agent reads the one
+# that fits the task.
+write_workspace_agents_md() {
+	local out=$1 skill desc
+	{
+		cat "$DOTFILES/config/AGENTS.md"
+		printf '\n## Personal skills\n\n'
+		printf 'These skills are not registered in this environment. When a task fits\n'
+		printf 'one, or the user names it (e.g. "/phrasing"), read its SKILL.md and follow\n'
+		printf 'it. Paths inside a skill are relative to its folder.\n\n'
+		for skill in "$DOTFILES"/home/.agents/skills/*/SKILL.md; do
+			desc="$(sed -n 's/^description: *//p' "$skill" | head -1)"
+			printf -- '- `%s`: %s\n' "$skill" "$desc"
+		done
+	} >"$out.tmp" && rm -rf "$out" && mv "$out.tmp" "$out" &&
+		log "wrote $out with $(grep -c '/SKILL.md`' "$out") personal skills" ||
+		log "could not write $out"
+}
 if [ -n "${home_read_only:-}" ]; then
-	parent="$(dirname "$DOTFILES")"
-	link "$DOTFILES/config/AGENTS.md" "$parent/AGENTS.md"
-	link "$DOTFILES/home/.agents/skills" "$parent/.agents/skills"
+	write_workspace_agents_md "$(dirname "$DOTFILES")/AGENTS.md"
 fi
 
 # Personal skills inside each repo, for agents that only read repo skills.
@@ -172,8 +192,8 @@ install_release gh \
 	"gh_${GH_VERSION}_checksums.txt" \
 	"gh_${GH_VERSION}_linux_${ARCH_GO}/bin/gh"
 
-# pup (Datadog CLI): auth comes from DD_API_KEY, DD_APP_KEY and DD_SITE, which
-# the cloud platform injects as network secrets.
+# pup (Datadog CLI): auth comes from DD_ACCESS_TOKEN and DD_SITE. The cloud
+# platform puts the real token in through its network proxy.
 install_release pup \
 	"https://github.com/DataDog/pup/releases/download/v${PUP_VERSION}" \
 	"pup_${PUP_VERSION}_Linux_${ARCH_UPPER}.tar.gz" \
