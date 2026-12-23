@@ -132,6 +132,7 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
 - The Start skill reaches the setup chat. A normal chat didn't see it (2026-12-23),
   so it holds no instructions the agent must follow. Put those in
   `/workspace/AGENTS.md`.
-- pup is in `/workspace/.onboarding/bin`, which is on PATH only after the Start
-  skill activation. Datadog works once it's on PATH.
+- pup is in `/workspace/.onboarding/bin` (`AGENT_BIN`), which isn't on PATH.
+  The generated `/workspace/AGENTS.md` tells the agent to add it. Tested: a
+  fresh chat asked only for a Datadog query found pup and answered (2026-12-23).
 - Shares the CLI's budget. Cloud tasks may cost more.
