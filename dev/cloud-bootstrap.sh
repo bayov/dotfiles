@@ -39,6 +39,7 @@ link() {
 		log "linked $2 -> $1"
 	else
 		log "could not link $2 (read-only?)"
+		return 1
 	fi
 }
 
@@ -53,7 +54,18 @@ link "$DOTFILES/config/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$DOTFILES/home/.agents/skills" "$HOME/.claude/skills"
 # Only AGENTS.md: the VM's ~/.codex may already hold Codex's own login and
 # config, and our local config.toml carries local paths and local-only hooks.
-link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md"
+link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md" || home_read_only=1
+
+# Codex cloud chats have a read-only home and start in /workspace, the folder
+# that holds the repos (and our clone). Codex reads AGENTS.md and
+# .agents/skills from the folder it starts in, so we put them there. We skip
+# this when the home links worked, because Claude also reads CLAUDE.md files
+# in parent folders and would get the instructions twice.
+if [ -n "${home_read_only:-}" ]; then
+	parent="$(dirname "$DOTFILES")"
+	link "$DOTFILES/config/AGENTS.md" "$parent/AGENTS.md"
+	link "$DOTFILES/home/.agents/skills" "$parent/.agents/skills"
+fi
 
 # Personal skills inside each repo, for agents that only read repo skills.
 link_repo_skills() {
