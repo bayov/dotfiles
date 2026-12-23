@@ -71,6 +71,13 @@ write_workspace_agents_md() {
 	local out=$1 skill desc
 	{
 		cat "$DOTFILES/config/AGENTS.md"
+		# Chats don't see the environment's Start skill, so the PATH hint for
+		# the CLIs we install (gh, pup) goes here.
+		if [ -n "${AGENT_BIN:-}" ]; then
+			printf '\n## Cloud CLIs\n\n'
+			printf 'The setup installs CLIs (`gh`, `pup` for Datadog, and others) in\n'
+			printf '`%s`. Run `export PATH="%s:$PATH"` in each shell before using them.\n' "$AGENT_BIN" "$AGENT_BIN"
+		fi
 		printf '\n## Personal skills\n\n'
 		printf 'These skills are not registered in this environment. When a task fits\n'
 		printf 'one, or the user names it (e.g. "/phrasing"), read its SKILL.md and follow\n'
