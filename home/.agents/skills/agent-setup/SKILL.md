@@ -24,8 +24,10 @@ All paths are in `~/dotfiles`.
   test prompt to each local agent, which costs tokens.
 - `dev/cloud-bootstrap.sh`: sets up a cloud VM, then runs `agent-doctor`.
 - `config/AGENTS.md`: the global instructions.
-- `home/.agents/skills`: personal skills, linked to `~/.agents/skills` and
-  `~/.claude/skills`.
+- `home/.agents/skills`: personal skills. `~/.agents/skills` (Codex) links the
+  whole folder. `~/.claude/skills` links each skill on its own, so the skills
+  Claude syncs from claude.ai stay out of Codex. After adding a skill, run
+  `dev/link.py`.
 - `home/.claude/settings.cato.json`, `home/.codex/config.toml`: agent settings.
 
 ## Making a change
@@ -59,7 +61,10 @@ it.
 1. **Global instructions:** point it at `config/AGENTS.md`.
 2. **Repo instructions:** repos use `AGENTS.md`. Some dirs only have
    `CLAUDE.md`, so set a fallback when the agent supports one.
-3. **Skills:** personal ones plus the repo's own (`.agents/skills`).
+3. **Skills:** personal ones plus the repo's own (`.agents/skills`). A skill
+   with `disable-model-invocation: true` (slash-only in Claude) also needs
+   `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, or
+   Codex may start it by itself.
 4. **jj or git:** the `vcs` skill has both, and `vcs/ops` points at one. The
    `.agent-vcs` file in dotfiles picks it (`jj` locally, `git` in cloud). After
    changing it, run `dev/link.py --force`.

@@ -13,3 +13,13 @@ tags = ["vcs-jj"]
 src = "skills/vcs/git"
 dst = "~/.agents/skills/vcs/ops"
 tags = ["vcs-git"]
+
+# Claude gets its own ~/.claude/skills, with one link per personal skill.
+# Claude syncs claude.ai skills into ~/.claude/skills/synced. When Claude and
+# Codex shared one folder, Codex loaded those too (Claude-only skills, two
+# copies each). Git-ignored entries (synced/) are not spread. After adding a
+# skill, run `dev/link.py` so Claude gets its link.
+[[link]]
+src = "skills"
+dst = "~/.claude/skills"
+linker = "spread"

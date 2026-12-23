@@ -1,0 +1,4 @@
+# Codex: only run when called by name ($skill), same as Claude's
+# disable-model-invocation in SKILL.md.
+policy:
+  allow_implicit_invocation: false

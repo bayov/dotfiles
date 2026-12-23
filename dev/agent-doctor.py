@@ -174,11 +174,37 @@ def _scan_skills(root: Path, checks: _Checks) -> tuple[int, set[str]]:
             if re.search(r"\b(?:SendMessage\b|subagent_type\b|Agent\()", text):
                 claude.add(relative.parts[0])
             _lint_commands(checks, relative, text)
+    _check_explicit_only(checks, root)
     if claude:
         checks.add("info", f"Claude-only tools · {_names(claude)}")
     if not checks.rows:
         checks.add("ok", f"{_short(root)} · skill lint")
     return count, operations
+
+
+def _check_explicit_only(checks: _Checks, root: Path) -> None:
+    """Warn when a slash-only skill would still start by itself in Codex.
+
+    Claude reads `disable-model-invocation: true` from SKILL.md. Codex ignores
+    it and reads `policy.allow_implicit_invocation: false` from
+    agents/openai.yaml instead. Without that file, Codex can pick a skill like
+    `cm` on its own.
+    """
+    missing: list[str] = []
+    for skill in sorted(root.glob("*/SKILL.md")):
+        head = skill.read_text(encoding="utf-8", errors="replace")[:2000]
+        if not re.search(r"(?m)^disable-model-invocation:\s*true\b", head):
+            continue
+        policy = skill.parent / "agents/openai.yaml"
+        text = policy.read_text() if policy.is_file() else ""
+        if not re.search(r"allow_implicit_invocation:\s*false\b", text):
+            missing.append(skill.parent.name)
+    if missing:
+        checks.add(
+            "warn",
+            f"{_short(root)} · no Codex explicit-only policy"
+            f" (agents/openai.yaml) · {_names(missing)}",
+        )
 
 
 def _check_operations(
@@ -197,6 +223,28 @@ def _check_operations(
             )
 
 
+def _check_spread(
+    checks: _Checks, name: str, path: Path, skills: Path, count: int
+) -> None:
+    """Check a folder that links each personal skill on its own.
+
+    Claude's ~/.claude/skills is one, so that the skills Claude syncs from
+    claude.ai (in synced/) stay out of the folder Codex reads.
+    """
+    expected = {p.parent.name for p in skills.glob("*/SKILL.md")}
+    linked = {
+        child.name
+        for child in path.iterdir()
+        if child.is_symlink() and child.resolve() == (skills / child.name)
+    }
+    if missing := expected - linked:
+        checks.add(
+            "error", f"{name} missing {_names(missing)} · run dev/link.py"
+        )
+    else:
+        checks.add("ok", f"{name} links each of {count} skills")
+
+
 def _check_links(
     checks: _Checks,
     agent: Config,
@@ -210,7 +258,10 @@ def _check_links(
         if checks.link(_path(name), instructions, directory=False):
             checks.add("ok", f"{name} -> {_short(instructions)}")
     for name in agent["skills"]:
-        if checks.link(_path(name), skills, directory=True):
+        path = _path(name)
+        if path.is_dir() and path.resolve() != skills.resolve():
+            _check_spread(checks, name, path, skills, count)
+        elif checks.link(path, skills, directory=True):
             checks.add("ok", f"{name} -> {_short(skills)} · {count} skills")
     flavor = agent["vcs"]
     marker = _marker(".agent-vcs", "jj")
@@ -420,8 +471,11 @@ def _check_clis(checks: _Checks, clis: list[str], where: str) -> None:
         _run(checks, ["gh", "auth", "status"], live=False)
 
 
-def _check_repo(repo: Path) -> _Checks:
+def _check_repo(repo: Path, skills: list[Path]) -> _Checks:
     checks = _Checks()
+    for folder in skills:
+        if folder.is_dir():
+            _check_explicit_only(checks, folder)
     exclude = {".git", ".jj", "node_modules", ".venv"}
     only_claude: list[str] = []
     try:
@@ -452,6 +506,12 @@ def _doctor(
     )
     shared = manifest["shared"]
     repos = [_path(p) for p in manifest["repos"].values()]
+    repo_skills: dict[Path, list[Path]] = {}
+    for entry in shared.get("repo_skills", []):
+        key, _, folder = entry.partition(":")
+        if key in manifest["repos"]:
+            repo = _path(manifest["repos"][key])
+            repo_skills.setdefault(repo, []).append(repo / folder)
     common = _Checks()
     try:
         count, operations = _scan_skills(_path(shared["skills"]), common)
@@ -481,7 +541,7 @@ def _doctor(
     if where == "local":
         for repo in repos:
             if repo.is_dir():
-                groups[_short(repo)] = _check_repo(repo)
+                groups[_short(repo)] = _check_repo(repo, repo_skills.get(repo, []))
 
 
 def main() -> int:
