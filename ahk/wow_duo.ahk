@@ -36,9 +36,11 @@
 ; Alt-Shift-E cast Renew and not Shield. So we send Alt, Shift and Ctrl down
 ; and up to it ourselves, as keys of their own, around each key.
 ;
-; F22 switches between the game windows from anywhere, while a game runs. With
-; one game window, F22 brings it up. With two, F22 in one of them brings up the
-; other, and F22 outside the game brings up the one we were in last.
+; Alt-` switches between the game windows from anywhere, while a game runs.
+; With one game window, Alt-` brings it up. With two, Alt-` in one of them
+; brings up the other, and Alt-` outside the game brings up the one we were in
+; last. It was F22 until the user moved it (2026-12-24). The Warrior has no
+; Alt binds, and ` isn't one of the keys we send to the Priest.
 ;
 ; Scroll Lock turns it all off and on, for typing in chat.
 
@@ -69,11 +71,11 @@ FOLLOWS := Map(
 )
 
 ; The key that switches between game windows.
-SWITCH_KEY := "F22"
+SWITCH_KEY := "!``"  ; Alt and the backtick, which AutoHotkey writes as ``
 
 duo := false
 priest := 0
-; The game window we were in last, for F22 pressed outside the game.
+; The game window we were in last, for Alt-` pressed outside the game.
 lastWow := 0
 
 ; Does window `hwnd` show the dot of `color` in its top left corner? It has to
@@ -179,7 +181,7 @@ StopFollow(*) {
 }
 
 
-; F22: the other game window, or the one we were in last.
+; Alt-`: the other game window, or the one we were in last.
 SwitchWow(*) {
     global lastWow
     wows := WinGetList(WOW)
