@@ -27,7 +27,12 @@ gh api "repos/{owner}/{repo}/pulls?head={owner}:$BRANCH&state=all" \
 If any PR is still open, list them and stop, unless the user said to release
 anyway.
 
-## 3. Release
+## 3. Repo-specific steps
+
+If the repo has its own finish steps documented (e.g. a `## Done` section in its
+AGENTS.md or CLAUDE.md), follow them too.
+
+## 4. Release
 
 - **Claude Code in a worktree session** (from `EnterWorktree` or `claude -w`):
   call `ExitWorktree` with action `remove` and `discard_changes: true`. Its
@@ -40,6 +45,6 @@ can't lose work. When it refuses, show the user what it listed and ask. Rerun
 with `ws done --force <clone path>` (which discards that work) only after they
 say yes.
 
-## 4. Report
+## 5. Report
 
 One line: the clone released and its merged PRs.
