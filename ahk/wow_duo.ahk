@@ -11,6 +11,11 @@
 ; So in the Warrior's window, Alt with any of the Priest's keys is sent to the
 ; Priest's window as it is. The Warrior has no Alt binds of its own.
 ;
+; Alt-Shift-Mouse 4 presses the Priest's Interact with Target (its own
+; Shift-Mouse 4). We can't send a mouse button the game takes to a window in
+; the back, so we send Ctrl-Shift-F12, which BayovCORE binds to Interact with
+; Target on the Priest.
+;
 ; Alt-2 makes the Priest follow the Warrior: 2 is the "# Follow" macro on every
 ; character, which focuses and follows our other account. Alt-Shift-2 stops it.
 ; The game has no command to stop following, only moving stops it, so that's
@@ -210,6 +215,7 @@ for key in KEYS {
         Hotkey("!" mods key, AltSender(mods, key))
 }
 Hotkey("!+2", StopFollow)
+Hotkey("!+XButton1", (*) => ToPriest("{Ctrl down}{Shift down}{F12}{Shift up}{Ctrl up}"))
 for key, keys in FOLLOWS
     Hotkey("~" key, Follower(keys))
 HotIf()
