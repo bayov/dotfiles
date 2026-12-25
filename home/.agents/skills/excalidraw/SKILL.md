@@ -571,7 +571,7 @@ check.
 ### How to Render
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
+cd ~/.agents/skills/excalidraw/references && uv run python render_excalidraw.py <absolute-path-to-file.excalidraw>
 ```
 
 This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on
