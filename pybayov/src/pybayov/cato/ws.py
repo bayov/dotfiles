@@ -16,6 +16,11 @@ free, it clones a fresh one, copies .env from ~/projects/<project> and runs
 the project's setup (the same steps as new_workspace). Setup output goes to
 stderr, so stdout's last line is always the path.
 
+Picking and leasing a clone happens under a lock on pool/.lock, so parallel
+`ws new` calls (e.g. several subagents with worktree isolation) never get the
+same clone. A fresh clone is built in pool/.build-<project>-<n> and only gets
+its final name once setup succeeds, so a half-built clone is never handed out.
+
 `--hook` reads Claude Code's WorktreeCreate / WorktreeRemove JSON from stdin.
 That makes `claude -w`, EnterWorktree and subagent worktree isolation use pool
 clones instead of git worktrees.
@@ -27,20 +32,29 @@ python3 is first on PATH.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
+import fcntl
 import json
-import os
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Iterator, List, Optional, Tuple
 
 PROJECTS_DIR = Path.home() / "projects"
 POOL_DIR = Path.home() / "workspaces" / "pool"
 LEASE = "ws-lease.json"
 COPY_ALLOWLIST = [".env"]
+# A project name becomes a folder name in the pool, so keep it to plain names.
+PROJECT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+# Sweep leaves a leased clone alone until nothing has touched its git state for
+# this long, so it never resets a clone an agent is still using.
+SWEEP_IDLE = datetime.timedelta(days=1)
+# A clone whose branches are all pushed but have no PR (or a PR that moved on)
+# is released after this long without activity.
+SWEEP_IDLE_NO_PR = datetime.timedelta(days=7)
 # A source checkout we can copy .env from and read origin of, when it isn't in
 # ~/projects.
 EXTRA_SOURCES = {"dotfiles": Path.home() / "dotfiles", "notes": Path.home() / "notes"}
@@ -84,11 +98,31 @@ def read_lease(clone: Path) -> Optional[Dict[str, str]]:
         return None
 
 
+@contextlib.contextmanager
+def pool_lock() -> Iterator[None]:
+    POOL_DIR.mkdir(parents=True, exist_ok=True)
+    with open(POOL_DIR / ".lock", "w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def write_lease(clone: Path, name: Optional[str]) -> Dict[str, str]:
+    now = datetime.datetime.now().isoformat(timespec="seconds")
+    lease = {"name": name or clone.name, "leased_at": now}
+    lease_path(clone).write_text(json.dumps(lease) + "\n")
+    return lease
+
+
 def clones(project: Optional[str] = None) -> List[Path]:
     if not POOL_DIR.is_dir():
         return []
     found = []
     for path in sorted(POOL_DIR.iterdir(), key=_clone_sort_key):
+        if path.name.startswith("."):
+            continue
         name, _, index = path.name.rpartition("-")
         if (path / ".git").is_dir() and index.isdigit():
             if project is None or name == project:
@@ -143,13 +177,52 @@ def trunk(clone: Path) -> str:
 
 
 def dirty(clone: Path) -> bool:
-    return bool(git(["status", "--porcelain"], clone))
+    # --no-optional-locks: don't rewrite the index, because sweep reads the
+    # index's mtime to tell when an agent last used the clone.
+    return bool(git(["--no-optional-locks", "status", "--porcelain"], clone))
 
 
-def unpushed(clone: Path) -> List[str]:
-    """Local commits that no remote branch has."""
-    out = git(["log", "--branches", "--not", "--remotes", "--format=%h %s"], clone)
+def stashes(clone: Path) -> List[str]:
+    out = git(["stash", "list"], clone)
     return [line for line in out.splitlines() if line]
+
+
+def unpushed(clone: Path, merged: Tuple[str, ...] = ()) -> List[str]:
+    """Local commits that no remote branch has.
+
+    That includes commits on a detached HEAD. A clone is handed out detached at
+    trunk, so an agent that commits without making a branch leaves its work
+    only on HEAD.
+
+    `merged` names branches whose PR was merged (or closed) at their current
+    tip. Their commits count as pushed, because after a squash merge GitHub
+    deletes the branch and no remote ref has the original commits anymore.
+    """
+    current = git(["symbolic-ref", "--quiet", "--short", "HEAD"], clone, check=False)
+    tips = []
+    if current not in merged:
+        tips.append("HEAD")
+    tips += [f"refs/heads/{b}" for b in local_branches(clone) if b not in merged]
+    if not tips:
+        return []
+    out = git(
+        ["log", *tips, "--not", "--remotes", *[f"refs/heads/{b}" for b in merged],
+         "--format=%h %s"],
+        clone,
+    )
+    return [line for line in out.splitlines() if line]
+
+
+def local_work(clone: Path) -> List[str]:
+    """Everything that releasing the clone would throw away."""
+    problems = []
+    if dirty(clone):
+        problems.append("uncommitted changes:\n" + git(["status", "--short"], clone))
+    if commits := unpushed(clone):
+        problems.append("commits no remote has:\n" + "\n".join(commits))
+    if stash := stashes(clone):
+        problems.append("stashes:\n" + "\n".join(stash))
+    return problems
 
 
 def local_branches(clone: Path) -> List[str]:
@@ -158,11 +231,16 @@ def local_branches(clone: Path) -> List[str]:
 
 
 def reset_to_trunk(clone: Path) -> None:
+    """Throw away all local state and check out the latest trunk.
+
+    Callers check local_work() first, unless the user passed --force.
+    """
     branch = trunk(clone)
     git(["fetch", "--quiet", "--prune", "origin"], clone)
-    git(["switch", "--quiet", "--detach", f"origin/{branch}"], clone)
+    git(["switch", "--quiet", "--discard-changes", "--detach", f"origin/{branch}"], clone)
     for name in local_branches(clone):
         git(["branch", "--quiet", "-D", name], clone)
+    git(["stash", "clear"], clone)
     # Untracked files only. Ignored ones (.env, .venv, node_modules, build
     # caches) stay, because they make the next lease fast.
     git(["clean", "--quiet", "-fd"], clone)
@@ -173,26 +251,56 @@ def reset_to_trunk(clone: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def new_clone(project: str) -> Path:
-    source = source_repo(project)
-    if source is None:
-        raise SystemExit(
-            f"error: no source checkout for {project!r} in {PROJECTS_DIR},"
-            " so we can't find its origin or .env"
-        )
-    url = git(["remote", "get-url", "origin"], source)
-    taken = {int(c.name.rpartition("-")[2]) for c in clones(project)}
+def reserve_build_dir(project: str) -> Path:
+    """Pick the next free clone number and claim it with a build folder.
+
+    Called under pool_lock. The build folder holds the number until the clone
+    is ready, so a parallel `ws new` picks the next one.
+    """
+    taken = set()
+    for path in POOL_DIR.iterdir():
+        name, _, index = path.name.removeprefix(".build-").rpartition("-")
+        if name == project and index.isdigit():
+            taken.add(int(index))
     index = next(i for i in range(1, len(taken) + 2) if i not in taken)
-    dest = POOL_DIR / f"{project}-{index}"
-    POOL_DIR.mkdir(parents=True, exist_ok=True)
-    log(f"pool has no free {project} clone, cloning {dest}")
-    subprocess.run(["git", "clone", "--quiet", url, str(dest)], check=True, stdout=sys.stderr)
-    for item in COPY_ALLOWLIST:
-        src = source / item
-        if src.is_file():
-            shutil.copy2(src, dest / item)
-            log(f"copied {item}")
-    setup(project, dest)
+    build = POOL_DIR / f".build-{project}-{index}"
+    build.mkdir()
+    return build
+
+
+def build_clone(project: str, build: Path, name: Optional[str]) -> Path:
+    """Clone and set up a new clone in its build folder, then move it in place.
+
+    On any failure we delete the build folder, so the pool never holds a
+    half-built clone.
+    """
+    dest = POOL_DIR / build.name.removeprefix(".build-")
+    try:
+        source = source_repo(project)
+        if source is None:
+            raise SystemExit(
+                f"error: no source checkout for {project!r} in {PROJECTS_DIR},"
+                " so we can't find its origin or .env"
+            )
+        url = git(["remote", "get-url", "origin"], source)
+        log(f"pool has no free {project} clone, cloning {dest}")
+        subprocess.run(
+            ["git", "clone", "--quiet", url, str(build)], check=True, stdout=sys.stderr
+        )
+        # Same starting state as a reused clone: detached at trunk, no branches.
+        reset_to_trunk(build)
+        for item in COPY_ALLOWLIST:
+            src = source / item
+            if src.is_file():
+                shutil.copy2(src, build / item)
+                log(f"copied {item}")
+        setup(project, build)
+        write_lease(build, name)
+        build.rename(dest)
+    except BaseException:
+        log(f"setup of {dest} failed, removing {build}")
+        shutil.rmtree(build, ignore_errors=True)
+        raise
     return dest
 
 
@@ -216,24 +324,40 @@ def setup(project: str, dest: Path) -> None:
             sys.stdout = stdout
 
 
-def cmd_new(name: Optional[str], project: Optional[str], cwd: Path) -> Path:
-    project = project or infer_project(cwd)
-    clone = None
+def claim_free(project: str, name: Optional[str]) -> Optional[Path]:
+    """Lease the first free clone that holds no local work. Under pool_lock."""
     for candidate in clones(project):
         if read_lease(candidate) is not None:
             continue
-        if dirty(candidate) or unpushed(candidate):
-            log(f"skipping {candidate}: free but has local changes, check it by hand")
+        try:
+            problems = local_work(candidate)
+        except SystemExit as exc:
+            log(f"skipping {candidate}: {exc}")
             continue
-        clone = candidate
-        break
-    if clone is None:
-        clone = new_clone(project)
-    reset_to_trunk(clone)
-    now = datetime.datetime.now().isoformat(timespec="seconds")
-    lease = {"name": name or clone.name, "leased_at": now, "pid": str(os.getppid())}
-    lease_path(clone).write_text(json.dumps(lease) + "\n")
-    log(f"leased {clone} as {lease['name']!r} at origin/{trunk(clone)}")
+        if problems:
+            log(f"skipping {candidate}: free but has local work, check it by hand")
+            continue
+        write_lease(candidate, name)
+        return candidate
+    return None
+
+
+def cmd_new(name: Optional[str], project: Optional[str], cwd: Path) -> Path:
+    project = project or infer_project(cwd)
+    if not PROJECT_RE.fullmatch(project):
+        raise SystemExit(f"error: {project!r} is not a plain project name")
+    with pool_lock():
+        clone = claim_free(project, name)
+        build = reserve_build_dir(project) if clone is None else None
+    if build is not None:
+        clone = build_clone(project, build, name)
+    else:
+        try:
+            reset_to_trunk(clone)
+        except BaseException:
+            lease_path(clone).unlink(missing_ok=True)
+            raise
+    log(f"leased {clone} as {name or clone.name!r} at origin/{trunk(clone)}")
     return clone
 
 
@@ -241,40 +365,51 @@ def cmd_done(path: Path, force: bool) -> None:
     clone = repo_root(path)
     if clone is None or clone.parent != POOL_DIR:
         raise SystemExit(f"error: {path} is not a pool clone in {POOL_DIR}")
-    if not force:
-        problems = []
-        if dirty(clone):
-            problems.append("uncommitted changes:\n" + git(["status", "--short"], clone))
-        commits = unpushed(clone)
-        if commits:
-            problems.append("commits no remote has:\n" + "\n".join(commits))
-        if problems:
-            raise SystemExit(
-                f"error: not releasing {clone}, it has\n" + "\n".join(problems)
-                + "\nPush or drop them first, or pass --force to discard them."
-            )
+    if not force and (problems := local_work(clone)):
+        raise SystemExit(
+            f"error: not releasing {clone}, it has\n" + "\n".join(problems)
+            + "\nPush or drop them first, or pass --force to discard them."
+        )
+    release(clone)
+
+
+def release(clone: Path) -> None:
     reset_to_trunk(clone)
     lease_path(clone).unlink(missing_ok=True)
     log(f"released {clone}")
 
 
 def pr_states(clone: Path, branches: List[str]) -> Dict[str, str]:
-    """Each branch's PR state: open, merged, closed or none."""
+    """Each branch's latest PR state: open, merged, closed, none or unknown.
+
+    A merged or closed PR whose head isn't the local branch tip counts as
+    "moved", because the branch name was reused or has newer commits. That
+    keeps an old PR for the same branch name (or for `main`) from looking
+    finished.
+    """
     url = git(["remote", "get-url", "origin"], clone)
     slug = re.sub(r"\.git$", "", url.rstrip("/"))
     owner, repo = re.split(r"[:/]", slug)[-2:]
     states = {}
     for branch in branches:
+        tip = git(["rev-parse", f"refs/heads/{branch}"], clone)
         out = subprocess.run(
             [
                 "gh", "api",
                 f"repos/{owner}/{repo}/pulls?head={owner}:{branch}&state=all",
-                "--jq", "[.[] | if .merged_at then \"merged\" else .state end] | first // \"none\"",
+                "--jq",
+                '[.[] | "\\(if .merged_at then "merged" else .state end) \\(.head.sha)"]'
+                ' | first // "none -"',
             ],
             capture_output=True,
             text=True,
         )
-        states[branch] = out.stdout.strip() or "unknown"
+        state, _, sha = out.stdout.strip().partition(" ")
+        if out.returncode != 0 or not state:
+            state = "unknown"
+        elif state in {"merged", "closed"} and sha != tip:
+            state = "moved"
+        states[branch] = state
     return states
 
 
@@ -300,27 +435,50 @@ def cmd_ls() -> None:
         print("  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip())
 
 
+def idle_for(clone: Path) -> datetime.timedelta:
+    """Time since anything touched the clone's git state (or its lease)."""
+    git_dir = clone / ".git"
+    paths = [git_dir / "index", git_dir / "HEAD", git_dir / "logs" / "HEAD", lease_path(clone)]
+    latest = max(p.stat().st_mtime for p in paths if p.exists())
+    return datetime.datetime.now() - datetime.datetime.fromtimestamp(latest)
+
+
+def sweep_one(clone: Path, dry_run: bool) -> None:
+    if read_lease(clone) is None:
+        return
+    # Before any git command, because those can touch the files idle_for reads.
+    idle = idle_for(clone)
+    if idle < SWEEP_IDLE:
+        log(f"keep {clone.name}: used {idle.days}d {idle.seconds // 3600}h ago")
+        return
+    if dirty(clone) or stashes(clone):
+        log(f"keep {clone.name}: uncommitted changes or stashes")
+        return
+    main = trunk(clone)
+    branches = [b for b in local_branches(clone) if b != main]
+    states = pr_states(clone, branches)
+    finished = tuple(b for b, s in states.items() if s in {"merged", "closed"})
+    if unpushed(clone, merged=finished):
+        log(f"keep {clone.name}: commits no remote has")
+        return
+    if any(s in {"open", "unknown"} for s in states.values()):
+        log(f"keep {clone.name}: {states}")
+        return
+    if len(finished) < len(branches) and idle < SWEEP_IDLE_NO_PR:
+        log(f"keep {clone.name}: pushed, no finished PR yet {states}")
+        return
+    log(f"{'would release' if dry_run else 'release'} {clone.name}: {states or 'no branches'}")
+    if not dry_run:
+        release(clone)
+
+
 def cmd_sweep(dry_run: bool) -> None:
     for clone in clones():
-        lease = read_lease(clone)
-        if lease is None:
-            continue
-        if dirty(clone) or unpushed(clone):
-            log(f"keep {clone.name}: local changes")
-            continue
-        branches = local_branches(clone)
-        states = pr_states(clone, branches)
-        if any(state not in {"merged", "closed"} for state in states.values()):
-            log(f"keep {clone.name}: {states}")
-            continue
-        if not branches:
-            leased = datetime.datetime.fromisoformat(lease["leased_at"])
-            if datetime.datetime.now() - leased < datetime.timedelta(days=1):
-                log(f"keep {clone.name}: leased today, no branch yet")
-                continue
-        log(f"{'would release' if dry_run else 'release'} {clone.name}: {states or 'no branches'}")
-        if not dry_run:
-            cmd_done(clone, force=False)
+        # One broken clone (or no network) must not stop the rest.
+        try:
+            sweep_one(clone, dry_run)
+        except (Exception, SystemExit) as exc:
+            log(f"keep {clone.name}: {exc}")
 
 
 def main() -> int:

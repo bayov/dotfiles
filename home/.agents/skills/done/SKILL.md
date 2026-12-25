@@ -16,30 +16,30 @@ so the pool can hand it to the next task.
 
 ## 2. Check the PRs
 
-For each local branch, check its PR:
+For each local branch, check its PR. `gh api` fills in `{owner}` and `{repo}`
+from the current repo:
 
 ```bash
-gh pr list --head "$BRANCH" --state all --json number,state,url
+gh api "repos/{owner}/{repo}/pulls?head={owner}:$BRANCH&state=all" \
+  --jq '.[] | "\(.number) \(if .merged_at then "merged" else .state end) \(.html_url)"'
 ```
 
 If any PR is still open, list them and stop, unless the user said to release
 anyway.
 
-## 3. Check for local work
-
-Look for uncommitted changes and for commits that no remote branch has, per
-[Inspect](../vcs/ops/basics.md#inspect). If there are any, show them to the
-user and ask. Pass `--force` (which
-discards that work) only after the user says yes.
-
-## 4. Release
+## 3. Release
 
 - **Claude Code in a worktree session** (from `EnterWorktree` or `claude -w`):
   call `ExitWorktree` with action `remove` and `discard_changes: true`. Its
-  hook runs `ws done`, which refuses when anything is uncommitted or unpushed.
-  So this can't lose work, even though the tool can't check the clone itself.
+  hook runs `ws done`.
 - **Otherwise**: run `ws done <clone path>`.
 
-## 5. Report
+`ws done` refuses when the clone has uncommitted changes, stashes, or commits
+no remote has (detached HEAD commits included), and lists them. So releasing
+can't lose work. When it refuses, show the user what it listed and ask. Rerun
+with `ws done --force <clone path>` (which discards that work) only after they
+say yes.
+
+## 4. Report
 
 One line: the clone released and its merged PRs.

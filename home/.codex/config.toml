@@ -162,15 +162,20 @@ last_revision = "f475d3ce5806c7edf9fc204ee276e7f45e24c798"
 source_type = "git"
 source = "https://github.com/anthropics/claude-plugins-official.git"
 
-# Parity with Claude, which runs with full network: let jj/gh/package managers
+# Parity with Claude, which runs with full network: let git/gh/package managers
 # reach the network inside the workspace-write sandbox without an approval.
 #
 # pup keeps its Datadog login in ~/.config/pup and rewrites it each time it
 # refreshes the hourly token, so that folder must be writable too.
 [sandbox_workspace_write]
 network_access = true
-# ~/workspaces: `ws` leases pool clones there (agents work in them).
-writable_roots = ["/Users/hagai.akibayov/.config/pup", "/Users/hagai.akibayov/workspaces"]
+# ~/workspaces/pool: `ws` leases pool clones there (agents work in them). Only
+# the pool, not the user's own workspaces next to it.
+#
+# A brand-new haka or frontend clone also fills the Go, uv and pnpm caches,
+# which aren't writable here. So when the pool has no free clone, `ws new`
+# fails in the sandbox and needs an approval to run outside it.
+writable_roots = ["/Users/hagai.akibayov/.config/pup", "/Users/hagai.akibayov/workspaces/pool"]
 
 [hooks.state]
 

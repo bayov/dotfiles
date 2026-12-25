@@ -30,7 +30,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.local/bin/ws new --hook"
+            "command": "~/.local/bin/ws new --hook",
+            "timeout": 1800
           }
         ]
       }
