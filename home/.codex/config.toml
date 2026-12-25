@@ -36,6 +36,10 @@ project_doc_fallback_filenames = ["CLAUDE.md"]
 memories = true
 terminal_resize_reflow = true
 prevent_idle_sleep = true
+# Show each skill's description, not just its name, so Codex picks skills by
+# what they do (Claude and Codex cloud see descriptions too). On by default
+# since codex 0.180.
+omit_skill_descriptions = false
 
 [tui]
 notification_condition = "always"
