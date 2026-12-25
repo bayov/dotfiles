@@ -48,7 +48,7 @@ git log -n 15 --format=%s "origin/$TRUNK"
 - `pr <number>` sets `PR`. Fetch the diff and paths with
   `gh api repos/$OWNER/$REPO/pulls/$PR -H 'Accept: application/vnd.github.diff'`
   and `gh api --paginate repos/$OWNER/$REPO/pulls/$PR/files --jq '.[].filename'`.
-- `range <revset>` uses `git diff <revisions>`. Default to
+- `range <commits>` uses `git diff <commits>` (e.g. `A..B`). Default to
   `git diff "origin/$TRUNK...HEAD"`. Without branch commits, diff the working
   tree with `git diff --merge-base "origin/$TRUNK"`. Check untracked files too.
   Add `--name-only` to the same diff for paths.
@@ -59,7 +59,7 @@ git log -n 15 --format=%s "origin/$TRUNK"
 
 Stage with `git add -- <paths...>`, inspect `git diff --cached` and run
 `git commit -m "<message>" -- <paths...>`. For everything use `git add -A`
-then `git commit -m "<message>"`. The next edit starts a new change.
+then `git commit -m "<message>"`. Later edits go in a new commit on top.
 
 ## Read trunk
 

@@ -48,6 +48,6 @@ The docs now redirect to xAI's docs, so all of this is **unverified**.
   `agent -p`.
 - Reads `AGENTS.md`, and skills from `.agents/skills`, `.cursor/skills`,
   `.claude/skills` and `.codex/skills`.
-- User rules exist only in the settings UI, so paste the global instructions
-  there.
+- User rules exist only in the settings UI, so paste both `config/AGENTS.md`
+  and `config/AGENTS.local.md` there.
 - MCP servers: `~/.cursor/mcp.json` and `.cursor/mcp.json`.

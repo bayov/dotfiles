@@ -108,9 +108,9 @@ def main() -> int:
         print(f"error: source repo not found: {source_repo}", file=sys.stderr)
         return 1
 
-    # Use jj (not raw git) to read the origin URL: the source repo is a
-    # colocated jj repo, and a `git` wrapper on PATH rejects raw git when
-    # invoked under an agent, which would kill this script before cloning.
+    # We read the origin URL through jj because the source repo is a colocated
+    # jj repo. Raw git would work too, since we removed the `git` wrapper that
+    # used to reject git under an agent.
     remotes = subprocess.check_output(
         ["jj", "--repository", str(source_repo), "git", "remote", "list"],
         text=True,

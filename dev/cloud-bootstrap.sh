@@ -89,25 +89,36 @@ link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md" || home_read_only=1
 # folder it starts in. So we append the list of personal skills to the
 # instructions, with the path of each SKILL.md, and the agent reads the one
 # that fits the task.
-# One line per skill: its SKILL.md path and description. Slash-only skills
-# (disable-model-invocation in Claude) say so, because Codex doesn't read that.
+#
+# list_skills <SKILL.md...>: one line per skill the agent may pick by itself,
+# with its SKILL.md path and description. Slash-only skills
+# (disable-model-invocation in Claude) get a single line with just their names,
+# because Codex doesn't read that setting and their descriptions only add bloat
+# for skills the agent shouldn't start on its own. All the paths given must
+# share one skills folder. Local-only skills are left out, personal or repo.
 list_skills() {
-	local skill desc
+	local skill name desc manual=""
 	for skill in "$@"; do
 		[ -f "$skill" ] || continue
-		local_only "$(basename "$(dirname "$skill")")" && continue
-		desc="$(sed -n 's/^description: *//p' "$skill" | head -1)"
+		name="$(basename "$(dirname "$skill")")"
+		local_only "$name" && continue
 		if grep -q '^disable-model-invocation: *true' "$skill"; then
-			desc="(only when the user names it) $desc"
+			manual="$manual${manual:+, }$name"
+			continue
 		fi
+		desc="$(sed -n 's/^description: *//p' "$skill" | head -1)"
 		printf -- '- `%s`: %s\n' "$skill" "$desc"
 	done
+	if [ -n "$manual" ]; then
+		printf -- '- Only when the user names them (`/name`): %s. Each is `<name>/SKILL.md` in `%s`.\n' \
+			"$manual" "$(dirname "$(dirname "$1")")"
+	fi
 }
 
 # The repo's own skills. Symlinked ones are the personal skills that
 # link_repo_skills adds, and they are already listed above.
 repo_skill_list() {
-	local repo=$1 dir="" d
+	local repo=$1 dir="" d files=()
 	if [ -e "$repo/.claude/skills" ]; then
 		dir="$(cd "$repo/.claude/skills" && pwd -P)"
 	elif [ -d "$repo/.agents/skills" ]; then
@@ -116,8 +127,9 @@ repo_skill_list() {
 	[ -n "$dir" ] || return 0
 	for d in "$dir"/*/; do
 		d="${d%/}"
-		[ -L "$d" ] || list_skills "$d/SKILL.md"
+		[ -L "$d" ] || files+=("$d/SKILL.md")
 	done
+	[ ${#files[@]} -eq 0 ] || list_skills "${files[@]}"
 }
 
 write_workspace_agents_md() {
@@ -126,7 +138,7 @@ write_workspace_agents_md() {
 	{
 		cat "$DOTFILES/config/AGENTS.md"
 		# Chats don't see the environment's Start skill, so the PATH hint for
-		# the CLIs we install (gh, pup) goes here.
+		# the CLIs we install (gh, pup, lq) goes here.
 		if [ -n "${AGENT_BIN:-}" ]; then
 			printf '\n## Cloud CLIs\n\n'
 			printf 'The setup installs CLIs (`gh`, `pup` for Datadog, `lq` for Linear) in\n'
@@ -142,6 +154,8 @@ write_workspace_agents_md() {
 		for repo in "$ws"/*/; do
 			repo="${repo%/}"
 			[ -d "$repo/.git" ] || continue
+			# dotfiles' skills are the personal ones, listed above.
+			[ "$(cd "$repo" && pwd -P)" = "$(cd "$DOTFILES" && pwd -P)" ] && continue
 			printf '\n### %s\n\n' "$(basename "$repo")"
 			if [ -f "$repo/AGENTS.md" ] || [ -f "$repo/CLAUDE.md" ]; then
 				printf 'Before working in this repo, read `%s/AGENTS.md` (or CLAUDE.md), and\n' "$repo"
@@ -150,7 +164,7 @@ write_workspace_agents_md() {
 			repo_skill_list "$repo"
 		done
 	} >"$out.tmp" && rm -rf "$out" && mv "$out.tmp" "$out" &&
-		log "wrote $out with $(grep -c '/SKILL.md`' "$out") skills" ||
+		log "wrote $out ($(wc -c <"$out" | tr -d ' ') bytes)" ||
 		log "could not write $out"
 }
 if [ -n "${home_read_only:-}" ]; then

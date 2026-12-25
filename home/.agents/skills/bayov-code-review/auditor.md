@@ -13,7 +13,7 @@ post anything to GitHub and do not modify files.
 Resources:
 - PR diff: {SCRATCH}/diff.patch
 - PR head checkout: {SCRATCH}/repo. For the base version follow
-  ~/.agents/skills/vcs/ops/review.md#read-base. Prefer local files to avoid
+  {SKILLS}/vcs/ops/review.md#read-base. Prefer local files to avoid
   GitHub API rate limits.
 - Existing review threads: {SCRATCH}/threads.json
 - {EXTRA_RESOURCES}

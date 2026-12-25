@@ -23,19 +23,21 @@ git log --decorate=short --decorate-refs='refs/heads/*' --oneline "origin/$TRUNK
 Repeat the lookup for each candidate until you find the nearest open PR.
 URL-encode names with query delimiters. Set `PR`. If unclear, stop and ask.
 
-## 3. Validate checkout & position working copy
+## 3. Validate checkout & position working tree
 
 ```bash
 gh api repos/$OWNER/$REPO/pulls/$PR \
   --jq '{head: .head.ref, repo: .head.repo.full_name, base: .base.ref,
          sha: .head.sha, state, mergeable, mergeable_state}'
 BRANCH=$(gh api repos/$OWNER/$REPO/pulls/$PR --jq .head.ref)
-git show-ref --verify "refs/heads/$BRANCH"
+git fetch origin && git switch "$BRANCH"
 ```
 
-Stop on a missing branch, wrong head repo, closed PR or unrelated edits.
-Run `git switch "$BRANCH"`. Follow [Pushing](basics.md#pushing) and verify
-HEAD matches the PR SHA before fixing. Record the old tip for descendants.
+Fresh clones and cloud sessions often have only `origin/$BRANCH`. Then
+`git switch` creates the local tracking branch. Stop if the switch fails, the
+head repo is wrong, the PR is closed or there are unrelated edits. Follow
+[Pushing](basics.md#pushing) and verify HEAD matches the PR SHA before fixing.
+Record the old tip for descendants.
 
 - Unknown mergeability (`null` or `unknown`) means poll again.
 - For conflicts (`mergeable == false` or `mergeable_state == "dirty"`),
@@ -50,7 +52,8 @@ Before collecting blockers, create or reopen the checklist. Preserve
 previous decisions and drafts across cycles.
 
 ```bash
-mkdir -p ~/fix-pr/$PR && touch ~/fix-pr/$PR/action_items.md
+NOTES="${TMPDIR:-/tmp}/fix-pr/$OWNER-$REPO-$PR"
+mkdir -p "$NOTES" && touch "$NOTES/action_items.md"
 ```
 
 ```markdown

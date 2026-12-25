@@ -13,12 +13,11 @@ The new PR must be tied to a Linear issue. Identify the issue ID:
 
 1. **User supplied an issue ID** (e.g. `HS-10349`) → use it.
 2. **`.task-reference` exists at repo root** → resolve the Linear issue ID by
-   running
-   `~/.agents/skills/vcs/scripts/resolve-task-reference.sh`. If
-   `.task-reference` exists but resolving fails, stop and ask the user to
-   `/linear-sync` first.
-3. **Otherwise** → create a new Linear issue:
-   `~/.agents/skills/vcs/scripts/create-issue.sh "{title}" "{team}"`.
+   running the vcs skill's `scripts/resolve-task-reference.sh` from inside the
+   repo. If `.task-reference` exists but resolving fails, stop and ask the user
+   to `/linear-sync` first.
+3. **Otherwise** → create a new Linear issue with the vcs skill's
+   `scripts/create-issue.sh "{title}" "{team}"`.
    It prints the new issue identifier (e.g. `HS-1234`). Pick `{team}` per
    [Team routing](#team-routing).
 

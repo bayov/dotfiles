@@ -35,7 +35,8 @@ It does this:
   `~/.claude/skills` and the skills folder of every other attached repo, hidden
   from `git status`
 - points `vcs/ops` at `git/`
-- installs `gh` and `pup` from their GitHub releases, checksum checked
+- installs `gh` and `pup` from their GitHub releases, checksum checked, and
+  links `lq` from dotfiles (it needs `jq`)
 - runs `agent-doctor --where cloud`, which only reports
 
 It links only agent files, because the VM has its own shell setup.
@@ -128,7 +129,8 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   purpose. Skills register only at chat start, from the folder the chat starts
   in (`/workspace`), so repo and personal skills don't register. The bootstrap
   writes `/workspace/AGENTS.md` (global instructions plus a list of personal
-  skills with their SKILL.md paths), and that file does load.
+  and repo skills with their SKILL.md paths), and that file does load.
+  Slash-only skills are listed by name only, to keep it short.
 - Plain "Save" in the environment page doesn't rerun the install. Use "..." >
   "Continue setup", let the setup chat rerun the install, then "Save and
   publish". `/workspace` stays between installs.

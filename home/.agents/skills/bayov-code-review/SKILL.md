@@ -78,7 +78,8 @@ Print the kept list and the dropped list, one line each with the reason.
 ## 4. Audit
 
 Spawn one `general-purpose` agent per kept finding, all in one message. Build
-each brief from `auditor.md`. Auditors are read-only.
+each brief from `auditor.md`. Fill `{SKILLS}` with the absolute path of the
+folder that holds this skill's folder. Auditors are read-only.
 
 When they report back:
 

@@ -5,8 +5,10 @@ description: Use whenever the agent setup changes. That means integrating a new 
 
 # Agent setup
 
-Every agent (local, cloud or proactive) should get the same instructions and
-skills, and only the MCP servers, plugins and connectors we chose for it.
+Every agent (local, cloud or proactive) should get the same shared
+instructions and skills, and only the MCP servers, plugins and connectors we
+chose for it. Local agents also get the local-only instructions and skills (the
+`ws` clone pool), and cloud agents don't.
 
 ## Keep all four in sync
 
@@ -27,8 +29,10 @@ All paths are in `~/dotfiles`.
 - `config/AGENTS.local.md`: extra instructions for local agents only (the `ws`
   clone pool). Claude imports it from `home/.claude/CLAUDE.md`. Codex has a
   copy in `config.toml`'s `developer_instructions`. After editing it, copy it
-  there too (`agent-doctor` reports when they differ). Cloud-only rules would
-  go in the bootstrap's generated instructions, not in the shared file.
+  there too (`agent-doctor` reports when they differ). Cloud-only rules don't
+  go in the shared file. Only Codex cloud has a generated instructions file
+  (the bootstrap writes `/workspace/AGENTS.md`), so Claude cloud would need one
+  too.
 - `home/.agents/skills`: personal skills. `~/.agents/skills` (Codex) links the
   whole folder. `~/.claude/skills` links each skill on its own, so the skills
   Claude syncs from claude.ai stay out of Codex. After adding a skill, run
@@ -51,7 +55,9 @@ needs them.
      sending it the check prompt, and reading its answer.
    - Before you change a setting in a web app, tell the user what you'll change,
      and wait for a yes.
-3. Run `python3 ~/dotfiles/dev/agent-doctor.py` and fix what it reports.
+3. Run `/opt/homebrew/bin/python3 ~/dotfiles/dev/agent-doctor.py` and fix what
+   it reports. It needs Python 3.11 or newer for `tomllib`, and the system
+   `python3` on macOS is 3.9. In cloud the bootstrap runs it with `python3`.
 4. When you learned a new vendor fact, update the matching file below.
 5. Commit and push dotfiles when the user has said to do that proactively.
    Otherwise they run `/cm`.

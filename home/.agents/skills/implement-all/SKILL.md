@@ -30,8 +30,11 @@ for the whole run. Therefore:
   about state, re-read the ledger file rather than recalling from context.
 
 Give each subagent the absolute path to the skill file to read directly.
-VCS subagents read `~/.agents/skills/vcs/SKILL.md` plus the assigned workflow
-under `~/.agents/skills/vcs/ops/`. They execute that step themselves.
+Below, `{skills}` is the folder that holds this skill's folder. Take it from
+where you read this file, because it isn't always `~/.agents/skills` (Codex
+cloud reads skills from the dotfiles clone under `/workspace`). VCS subagents
+read `{skills}/vcs/SKILL.md` plus the assigned workflow under
+`{skills}/vcs/ops/`. They execute that step themselves.
 
 ## Serialization (critical)
 
@@ -84,7 +87,7 @@ Resolve the slug/tasks dir from the argument and `$PLAN_DIR`. Then spawn one
 
 Validate: graph acyclic, every blocker present. If not → stop and send the user
 back to `decompose`. Have the subagent resolve trunk once per
-`~/.agents/skills/vcs/ops/basics.md#inspect`. Write the ledger with all
+`{skills}/vcs/ops/basics.md#inspect`. Write the ledger with all
 tasks `pending`. The `head` column holds each PR's branch name. Treat the
 old `bookmark` column as `head` when resuming.
 
@@ -101,13 +104,13 @@ stop and ask the user which parent to use.
 
 **1a. Position** (VCS subagent)
 
-> Follow `~/.agents/skills/vcs/ops/implement-all.md#position` for `{base}`.
+> Follow `{skills}/vcs/ops/implement-all.md#position` for `{base}`.
 > Confirm the starting point in one line.
 
 **1b. Implement** (implementation subagent, **model opus**)
 
 > Implement the single task at `{abs task path}` by following
-> `~/.agents/skills/implement/SKILL.md` exactly (TDD, write `.task-reference`,
+> `{skills}/implement/SKILL.md` exactly (TDD, write `.task-reference`,
 > tick acceptance criteria, run quality gates). Don't run VCS or GitHub
 > commands. Leave the finished edits in the working copy. Report done or
 > kicked back with the trigger and reason. No diffs.
@@ -125,14 +128,14 @@ Mark the row `implemented`.
 
 **1c. Open the PR** (VCS subagent)
 
-> Follow `~/.agents/skills/vcs/ops/implement-all.md#publish` and
-> `~/.agents/skills/vcs/ops/new-pr.md` for the edits on `{base}`.
+> Follow `{skills}/vcs/ops/implement-all.md#publish` and
+> `{skills}/vcs/ops/new-pr.md` for the edits on `{base}`.
 > Return only the new head name and PR URL.
 
 Record `base`, `head`, `PR` and set the row to `pr-open`. Move to the next task.
 
 Once every PR is open, delegate one VCS subagent to check the final order
-and refresh stack descriptions per `~/.agents/skills/vcs/ops/stack.md`.
+and refresh stack descriptions per `{skills}/vcs/ops/stack.md`.
 Report the PR URLs bottom to top before babysitting.
 
 ### 2. Babysit the stack (serial, bottom-up)
@@ -141,7 +144,7 @@ Walk PRs from the stack **bottom** (trunk-based) upward. For each:
 
 **2a. Babysit** (VCS subagent)
 
-> Follow `~/.agents/skills/vcs/ops/babysit-pr.md` for PR `{url}` (head
+> Follow `{skills}/vcs/ops/babysit-pr.md` for PR `{url}` (head
 > `{head}`). Record its tip before starting. Return only the status
 > (`mergeable`, `waiting-on-reviewer`, `paused({question})` or
 > `stopped({reason})`), whether you pushed and the old tip if it moved.
@@ -153,7 +156,7 @@ Walk PRs from the stack **bottom** (trunk-based) upward. For each:
 
 **2b. Restack if the base moved.** If 2a pushed, delegate one VCS subagent.
 
-> Follow `~/.agents/skills/vcs/ops/implement-all.md#restack` for the
+> Follow `{skills}/vcs/ops/implement-all.md#restack` for the
 > unmerged PRs above `{head}`. The previous tip was `{old tip}`.
 > Return the heads pushed and any unresolved conflicts.
 
@@ -165,7 +168,7 @@ When every row is `mergeable` (or terminally `paused`/`blocked`), report a final
 table: each task → PR URL → status. State plainly which PRs are mergeable now,
 which wait on human approval, and which are paused/blocked with the reason.
 Merging is the user's to do (stacks merge bottom-up, see
-`~/.agents/skills/vcs/ops/stack.md`).
+`{skills}/vcs/ops/stack.md`).
 
 ## Stop and surface (don't push through)
 

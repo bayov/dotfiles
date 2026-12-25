@@ -25,11 +25,12 @@ detect = "test \"$(cat .machine-profile 2>/dev/null)\" = \"cato\""
 detect = "test \"$(cat .machine-profile 2>/dev/null)\" = \"cloud\""
 
 # Which VCS the agent skills teach (sourced from the `.agent-vcs` marker at
-# project root, "jj" or "git"). With no marker we default to jj. The `vcs` skill
-# links `ops` to its jj/ or git/ folder by these tags, so an agent only ever
-# reads one set of VCS instructions.
+# project root, "jj" or "git"). With no marker, or an empty one, we default to
+# git, because agents use git everywhere. The `vcs` skill links `ops` to its jj/
+# or git/ folder by these tags, so an agent only ever reads one set of VCS
+# instructions.
 [tags.vcs-jj]
-detect = "test \"$(cat .agent-vcs 2>/dev/null || echo jj)\" = \"jj\""
+detect = "test \"$(cat .agent-vcs 2>/dev/null | tr -d '[:space:]')\" = \"jj\""
 
 [tags.vcs-git]
-detect = "test \"$(cat .agent-vcs 2>/dev/null)\" = \"git\""
+detect = "v=$(cat .agent-vcs 2>/dev/null | tr -d '[:space:]'); test -z \"$v\" || test \"$v\" = \"git\""
