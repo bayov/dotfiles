@@ -38,6 +38,11 @@ All paths are in `~/dotfiles`.
   Claude syncs from claude.ai stay out of Codex. After adding a skill, run
   `dev/link.py`.
 - `home/.claude/settings.cato.json`, `home/.codex/config.toml`: agent settings.
+- `cato_skills` in `agents.toml`: skills from the private notes vault (the prod
+  ones) that Cato machines link into `~/.claude/skills` and `~/.codex/skills`
+  through `home/.claude/.link.toml` (tag `cato`), so they work in any folder.
+  Home machines skip them. Skills that hold internal details go in the vault,
+  not in this public repo.
 
 ## Making a change
 

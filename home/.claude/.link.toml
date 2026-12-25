@@ -20,3 +20,28 @@ linker = "ignore"
 [[link]]
 src = "settings.personal.json"
 linker = "ignore"
+
+# Prod skills live in the private notes vault (they hold internal hostnames and
+# account IDs, and this repo is public). On Cato machines we link them into
+# Claude's and Codex's personal skills, so they work in any folder, not only
+# inside the vault. Home machines have no vault and no prod access, so the tag
+# skips them. Codex's ~/.codex/skills is git-ignored, unlike ~/.agents/skills.
+[[link]]
+src = "../../../notes/92-agent-skills/prod-db-query"
+dst = "~/.claude/skills/prod-db-query"
+tags = ["cato"]
+
+[[link]]
+src = "../../../notes/92-agent-skills/prod-k8s-access"
+dst = "~/.claude/skills/prod-k8s-access"
+tags = ["cato"]
+
+[[link]]
+src = "../../../notes/92-agent-skills/prod-db-query"
+dst = "~/.codex/skills/prod-db-query"
+tags = ["cato"]
+
+[[link]]
+src = "../../../notes/92-agent-skills/prod-k8s-access"
+dst = "~/.codex/skills/prod-k8s-access"
+tags = ["cato"]

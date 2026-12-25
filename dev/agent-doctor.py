@@ -264,7 +264,12 @@ def _personal_skills(shared: Config) -> tuple[Path, set[str], set[str]]:
 
 
 def _check_spread(
-    checks: _Checks, name: str, path: Path, skills: Path, count: int
+    checks: _Checks,
+    name: str,
+    path: Path,
+    skills: Path,
+    count: int,
+    vault: set[str] = frozenset(),
 ) -> None:
     """Check a folder that links each personal skill on its own.
 
@@ -287,7 +292,7 @@ def _check_spread(
         )
     else:
         checks.add("ok", f"{name} links each of {count} skills")
-    allowed = (linked & expected) | {"synced"}
+    allowed = (linked & expected) | {"synced"} | vault
     if extra := {child.name for child in children} - allowed:
         checks.add("warn", f"{name} extra {_names(extra)}")
 
@@ -457,6 +462,32 @@ def _check_instructions(checks: _Checks, agent: Config, shared: Config) -> None:
             checks.add("ok", f"{name} -> {_short(instructions)}")
 
 
+def _cato_skills(shared: Config) -> set[str]:
+    """The vault skills this machine should link, or none off Cato machines."""
+    if _marker(".machine-profile", "local") != "cato":
+        return set()
+    return set(shared.get("cato_skills", []))
+
+
+def _check_cato_skills(checks: _Checks, agent: Config, shared: Config) -> None:
+    """Check the vault skills linked into the agent's skills on Cato machines."""
+    wanted = _cato_skills(shared)
+    if not wanted or "cato_skills_dir" not in agent:
+        return
+    folder = _path(agent["cato_skills_dir"])
+    source = _path(shared["cato_skills_source"])
+    missing = {
+        name
+        for name in wanted
+        if not (folder / name / "SKILL.md").is_file()
+        or (folder / name).resolve() != (source / name).resolve()
+    }
+    if missing:
+        checks.add("error", f"{_short(folder)} missing vault {_names(missing)} · run dev/link.py")
+    else:
+        checks.add("ok", f"{_short(folder)} links vault {_names(wanted)}")
+
+
 def _check_skills(
     checks: _Checks, agent: Config, shared: Config, count: int
 ) -> None:
@@ -464,7 +495,7 @@ def _check_skills(
     for name in agent["skills"]:
         path = _path(name)
         if path.is_dir() and path.resolve() != skills.resolve():
-            _check_spread(checks, name, path, skills, count)
+            _check_spread(checks, name, path, skills, count, _cato_skills(shared))
         elif checks.link(path, skills, directory=True):
             checks.add("ok", f"{name} -> {_short(skills)} · {count} skills")
 
@@ -847,6 +878,7 @@ def _doctor(
             continue
         _guard(checks, None, _check_instructions, agent, shared)
         _guard(checks, None, _check_skills, agent, shared, count)
+        _guard(checks, None, _check_cato_skills, agent, shared)
         _guard(checks, None, _check_vcs, agent, shared, operations)
         _guard(checks, None, _check_workspace_instructions, agent, shared)
         _guard(checks, None, _check_repo_skill_links, agent, shared)

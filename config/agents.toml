@@ -29,6 +29,12 @@ local_instructions = "config/AGENTS.local.md"
 # Skills that only make sense locally. dev/cloud-bootstrap.sh leaves them out
 # of cloud sessions. Keep this on one line, the bootstrap greps it.
 local_only_skills = ["done", "prod-db-query", "prod-k8s-access"]
+# Skills from the private notes vault that Cato machines link into each local
+# agent's `cato_skills_dir` (home/.claude/.link.toml, tag "cato"), so they work
+# in any folder, not only in the vault. They hold internal details, so they
+# can't live in this public repo. Home machines don't get them.
+cato_skills_source = "~/notes/92-agent-skills"
+cato_skills = ["prod-db-query", "prod-k8s-access"]
 skills = "home/.agents/skills"
 # Repo skill folders we expect in the repos the agents work in.
 repo_skills = ["haka:.agents/skills", "notes:92-agent-skills"]
@@ -50,6 +56,7 @@ where = "local"
 role = "primary-candidate"
 instructions = ["~/.claude/CLAUDE.md"]  # imports shared + local_instructions
 skills = ["~/.claude/skills"]
+cato_skills_dir = "~/.claude/skills"
 settings = "home/.claude/settings.cato.json"
 vcs = "git"
 plugins = [
@@ -82,6 +89,8 @@ where = "local"
 role = "primary-candidate"
 instructions = ["~/.codex/AGENTS.md"]
 skills = ["~/.agents/skills"]
+# Git-ignored (unlike ~/.agents/skills, which is a folder in this repo).
+cato_skills_dir = "~/.codex/skills"
 settings = "home/.codex/config.toml"
 vcs = "git"
 plugins = [

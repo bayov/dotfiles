@@ -410,6 +410,15 @@ def _read_dir_config(directory: Path, ctx: Context) -> DirConfig:
                 sys.exit(1)
 
             resolved_src = (directory / src_path).resolve()
+            tags_here = tuple(entry.get("tags", []))
+            if (
+                not resolved_src.exists()
+                and tags_here
+                and not _link_matches_tags(Link(src=resolved_src, tags=tags_here), ctx.active_tags)
+            ):
+                # A link for another kind of machine, whose source only exists
+                # there (e.g. the work notes vault, linked on Cato machines only).
+                continue
             if not resolved_src.exists():
                 ctx.logger.error(
                     f"{MAGENTA}{ctx.logger.fmt_path(link_toml)}{RESET}: "
