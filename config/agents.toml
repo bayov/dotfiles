@@ -43,7 +43,7 @@ role = "primary-candidate"
 instructions = ["~/.claude/CLAUDE.md"]
 skills = ["~/.claude/skills"]
 settings = "home/.claude/settings.cato.json"
-vcs = "jj"
+vcs = "git"
 plugins = [
     "gopls-lsp@claude-plugins-official",
     "pyright-lsp@claude-plugins-official",
@@ -60,7 +60,9 @@ mcp_servers = []
 # claude.ai connectors and plugins synced from the account. Turned on or off at
 # claude.ai, not in dotfiles. Listed so agent-doctor can tell expected from new.
 connectors = ["slack", "secure-development"]
-hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py"] }
+# WorktreeCreate/WorktreeRemove: EnterWorktree, `claude -w` and subagent
+# isolation lease full git clones from the `ws` pool instead of git worktrees.
+hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py"], WorktreeCreate = ["~/.local/bin/ws new --hook"], WorktreeRemove = ["~/.local/bin/ws done --hook"] }
 
 [agents.codex-local]
 product = "codex"
@@ -69,7 +71,7 @@ role = "primary-candidate"
 instructions = ["~/.codex/AGENTS.md"]
 skills = ["~/.agents/skills"]
 settings = "home/.codex/config.toml"
-vcs = "jj"
+vcs = "git"
 plugins = [
     "slack@openai-curated",
     "browser@openai-bundled",
@@ -90,7 +92,7 @@ role = "worker"
 status = "pending"   # waiting on IT for access
 instructions = []    # user rules live in the Cursor settings UI only
 skills = ["~/.agents/skills"]
-vcs = "jj"
+vcs = "git"
 plugins = []
 mcp_servers = []
 
