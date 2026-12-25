@@ -68,6 +68,10 @@ mcp_servers = []
 # claude.ai connectors and plugins synced from the account. Turned on or off at
 # claude.ai, not in dotfiles. Listed so agent-doctor can tell expected from new.
 connectors = ["slack", "secure-development"]
+# claude.ai connectors blocked in settings `deniedMcpServers`, because a CLI or
+# skill does the job (lq, pup, the excalidraw skill). Some come from the Cato
+# org and can't be turned off at claude.ai, so we block them here.
+denied_connectors = ["claude.ai Linear", "claude.ai Datadog", "claude.ai Datadoghq  US MCP", "claude.ai Excalidraw"]
 # WorktreeCreate/WorktreeRemove: EnterWorktree, `claude -w` and subagent
 # isolation lease full git clones from the `ws` pool instead of git worktrees.
 hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py"], WorktreeCreate = ["~/.local/bin/ws new --hook"], WorktreeRemove = ["~/.local/bin/ws done --hook"] }
