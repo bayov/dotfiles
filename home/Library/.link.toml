@@ -1,0 +1,3 @@
+# Never link ~/Library itself. Go inside and handle each child.
+[[link]]
+linker = "recursive"

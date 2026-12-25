@@ -24,6 +24,26 @@
           }
         ]
       }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/bin/ws new --hook"
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/bin/ws done --hook"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {

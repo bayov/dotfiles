@@ -65,9 +65,13 @@ it.
    with `disable-model-invocation: true` (slash-only in Claude) also needs
    `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, or
    Codex may start it by itself.
-4. **jj or git:** the `vcs` skill has both, and `vcs/ops` points at one. The
-   `.agent-vcs` file in dotfiles picks it (`jj` locally, `git` in cloud). After
-   changing it, run `dev/link.py --force`.
+4. **git:** agents use git everywhere (decided 2026-12-25, they need fewer
+   instructions than with jj). The `vcs` skill still has both, and the
+   `.agent-vcs` file in dotfiles picks which one `vcs/ops` points at. After
+   changing it, run `dev/link.py --force`. Locally, each task works in a full
+   git clone leased with `ws new` (Claude's `EnterWorktree` calls it through a
+   hook) and released with the `done` skill. A daily launchd job runs
+   `ws sweep`.
 5. **Claude-only tools:** skills that use `Agent` or `SendMessage` need neutral
    wording before other agents can run them.
 6. **CLIs over MCP:** a logged-in CLI costs no context. Add an MCP server only
@@ -85,7 +89,8 @@ it.
 | CLI | Local | Cloud |
 |---|---|---|
 | `git`, `gh` | logged in | `gh` installed by bootstrap. Auth from the platform's GitHub integration. |
-| `jj` | used | not used |
+| `jj` | the user only, agents use git | not used |
+| `ws` | leases pool clones in `~/workspaces/pool` | not used, each session has its own clone |
 | `pup` (Datadog) | Personal Access Token from the keychain item `datadog-pat`, exported as `DD_ACCESS_TOKEN` by fish. Expires yearly. Fallback: `pup auth login`, kept in `~/.config/pup` so the Codex sandbox can read it | The same PAT as a network secret (`Authorization: Bearer`, host `api.datadoghq.com`). Env vars `DD_SITE=datadoghq.com` and `DD_ACCESS_TOKEN=proxy-injected`, so pup sends the header |
 | `lq` (Linear) | Token in `~/.config/linear` | Claude: network secret on `api.linear.app` (header `Authorization`, empty prefix, because Linear wants the raw key) plus env `LINEAR_API_KEY=proxy-injected`. Codex: HTTP secret `LINEAR_API_KEY` for `api.linear.app` |
 | `terraform` | full | `fmt` and `validate` only |

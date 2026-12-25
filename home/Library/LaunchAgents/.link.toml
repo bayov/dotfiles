@@ -1,0 +1,4 @@
+# Go inside and link each plist on its own, never ~/Library/LaunchAgents
+# itself. launchd accepts a symlinked plist (tested with ws-sweep).
+[[link]]
+linker = "recursive"

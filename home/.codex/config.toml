@@ -146,7 +146,8 @@ source = "https://github.com/anthropics/claude-plugins-official.git"
 # refreshes the hourly token, so that folder must be writable too.
 [sandbox_workspace_write]
 network_access = true
-writable_roots = ["/Users/hagai.akibayov/.config/pup"]
+# ~/workspaces: `ws` leases pool clones there (agents work in them).
+writable_roots = ["/Users/hagai.akibayov/.config/pup", "/Users/hagai.akibayov/workspaces"]
 
 [hooks.state]
 

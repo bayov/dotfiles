@@ -1,0 +1,4 @@
+#!/bin/sh
+# Lease git clones from a pool for agent tasks. See pybayov/cato/ws.py.
+here=$(dirname "$(readlink -f "$0")")
+exec python3 "$here/../../../pybayov/src/pybayov/cato/ws.py" "$@"
