@@ -145,6 +145,12 @@
     },
     {
       "serverName": "claude.ai Excalidraw"
+    },
+    {
+      "serverName": "claude.ai AWS MCP"
+    },
+    {
+      "serverName": "claude.ai Microsoft Learn"
     }
   ]
 }
