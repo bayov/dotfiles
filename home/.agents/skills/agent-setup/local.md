@@ -5,6 +5,9 @@ Read 2026-12-21.
 ## Claude Code
 
 - `~/.claude` links to dotfiles: `CLAUDE.md`, `skills`, `settings.json`.
+- `CLAUDE.md` is two `@~/dotfiles/...` import lines: the shared
+  `config/AGENTS.md` and the local-only `config/AGENTS.local.md`. Tested
+  2026-12-25 with `claude -p`: both load.
 - Plugins: `enabledPlugins` in `settings.cato.json`. IT-managed plugins come
   from `/Library/Application Support/ClaudeCode/`.
 - MCP servers: `claude mcp add|remove <name> -s user|local|project`. Local and
@@ -17,6 +20,9 @@ Read 2026-12-21.
 - Update with `npm i -g @openai/codex`. Log in with `codex login`.
 - `~/.codex` links to dotfiles. Only `AGENTS.md`, `config.toml` and
   `hooks.json` are tracked.
+- `developer_instructions` in `config.toml` adds instructions after
+  `AGENTS.md`. We use it for the local-only `config/AGENTS.local.md`, because
+  Codex can't include a file. Check with `codex debug prompt-input`.
 - Model `gpt-6.3-astra`. An old CLI only offers older models and rejects newer ones with "model_not_in_accessible_catalog", so update it first (`npm i -g @openai/codex`). 0.154 lacked 6.3, and 0.180 has it (2026-12-23).
   Test a model with a one-line `codex exec` before using it.
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir

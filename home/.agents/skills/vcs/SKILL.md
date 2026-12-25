@@ -20,20 +20,6 @@ owner and name, push rules).
 - [sync.md](ops/sync.md) → Fetch latest trunk and rebase all PRs and commits onto it
 - [stack.md](ops/stack.md) → PR stacks: shape, PR bodies, restacking
 
-## Where to work
-
-Each new PR or PR stack gets its own clone, so parallel tasks never share a
-working copy.
-
-- **Local** (`ws` is on PATH): lease a clone from the pool. In Claude Code,
-  call `EnterWorktree` with a short task name. A hook makes it run `ws new`,
-  so you get a full clone reset to the latest trunk, not a git worktree. Other
-  agents run `ws new <name>` and work in the path it prints (its last line).
-  Don't work in `~/projects/*` or the user's own workspaces.
-- **Cloud**: the session's own clone is yours. To work on two independent
-  things at once, start another session instead of a second clone.
-- When the task's PRs are merged or closed, run the `done` skill.
-
 ## Delegate to subagents
 
 **If you are the top-level skill invocation (the orchestrator), read

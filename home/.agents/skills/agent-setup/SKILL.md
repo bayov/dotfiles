@@ -23,7 +23,12 @@ All paths are in `~/dotfiles`.
   changes anything. `--agent <name>` checks one agent. `--live` also sends a
   test prompt to each local agent, which costs tokens.
 - `dev/cloud-bootstrap.sh`: sets up a cloud VM, then runs `agent-doctor`.
-- `config/AGENTS.md`: the global instructions.
+- `config/AGENTS.md`: the global instructions, for every agent.
+- `config/AGENTS.local.md`: extra instructions for local agents only (the `ws`
+  clone pool). Claude imports it from `home/.claude/CLAUDE.md`. Codex has a
+  copy in `config.toml`'s `developer_instructions`. After editing it, copy it
+  there too (`agent-doctor` reports when they differ). Cloud-only rules would
+  go in the bootstrap's generated instructions, not in the shared file.
 - `home/.agents/skills`: personal skills. `~/.agents/skills` (Codex) links the
   whole folder. `~/.claude/skills` links each skill on its own, so the skills
   Claude syncs from claude.ai stay out of Codex. After adding a skill, run
@@ -58,7 +63,9 @@ it.
 
 ## Checklist for a new agent
 
-1. **Global instructions:** point it at `config/AGENTS.md`.
+1. **Global instructions:** point it at `config/AGENTS.md`. Local agents also
+   get `config/AGENTS.local.md`. Keep local-only or cloud-only rules out of the
+   shared file, and local-only skills in `local_only_skills` in `agents.toml`.
 2. **Repo instructions:** repos use `AGENTS.md`. Some dirs only have
    `CLAUDE.md`, so set a fallback when the agent supports one.
 3. **Skills:** personal ones plus the repo's own (`.agents/skills`). A skill
@@ -70,8 +77,8 @@ it.
    `.agent-vcs` file in dotfiles picks which one `vcs/ops` points at. After
    changing it, run `dev/link.py --force`. Locally, each task works in a full
    git clone leased with `ws new` (Claude's `EnterWorktree` calls it through a
-   hook) and released with the `done` skill. A daily launchd job runs
-   `ws sweep`.
+   hook) and released with the `done` skill, per `config/AGENTS.local.md`. A
+   daily launchd job runs `ws sweep`.
 5. **Claude-only tools:** skills that use `Agent` or `SendMessage` need neutral
    wording before other agents can run them.
 6. **CLIs over MCP:** a logged-in CLI costs no context. Add an MCP server only

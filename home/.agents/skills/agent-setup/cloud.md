@@ -29,10 +29,11 @@ wrap it in `( ... ) || true` above the repo setup, and run the bootstrap with
 
 It does this:
 
-- links the global instructions to `~/.claude/CLAUDE.md` and
-  `~/.codex/AGENTS.md`
-- links personal skills to `~/.agents/skills`, and into the skills folder of
-  every other attached repo, hidden from `git status`
+- links the shared global instructions to `~/.claude/CLAUDE.md` and
+  `~/.codex/AGENTS.md` (not `AGENTS.local.md`, which is local-only)
+- links personal skills, minus `local_only_skills`, to `~/.agents/skills`,
+  `~/.claude/skills` and the skills folder of every other attached repo, hidden
+  from `git status`
 - points `vcs/ops` at `git/`
 - installs `gh` and `pup` from their GitHub releases, checksum checked
 - runs `agent-doctor --where cloud`, which only reports

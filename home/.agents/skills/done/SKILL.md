@@ -11,7 +11,6 @@ so the pool can hand it to the next task.
 ## 1. Find the clone
 
 - The clone is the repo you work in, when it's under `~/workspaces/pool/`.
-- In a cloud session there is no pool clone. Say the task is done and stop.
 - Not in a pool clone locally: `ws ls` shows leases. Release only the one this
   task leased, never another task's.
 

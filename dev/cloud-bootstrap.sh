@@ -47,11 +47,33 @@ link() {
 echo cloud >"$DOTFILES/.machine-profile"
 echo git >"$DOTFILES/.agent-vcs"
 
-# Instructions and skills.
-link "$DOTFILES/home/.agents" "$HOME/.agents"
+# Skills that only make sense locally (e.g. `done`, for the local clone pool).
+# Cloud sessions don't get them. agents.toml keeps the list on one line.
+LOCAL_ONLY_SKILLS=" $(sed -n 's/^local_only_skills *= *\[\(.*\)\].*/\1/p' \
+	"$DOTFILES/config/agents.toml" | tr -d '",') "
+local_only() { case "$LOCAL_ONLY_SKILLS" in *" $1 "*) return 0 ;; esac; return 1; }
+
+# spread_skills <dir>: one link per personal skill, minus the local-only ones.
+spread_skills() {
+	local dir=$1 skill name
+	{ [ -L "$dir" ] && rm -f "$dir"; mkdir -p "$dir"; } 2>/dev/null || {
+		log "could not create $dir (read-only?)"
+		return 1
+	}
+	for skill in "$DOTFILES"/home/.agents/skills/*/; do
+		name="$(basename "$skill")"
+		[ -f "$skill/SKILL.md" ] && ! local_only "$name" || continue
+		ln -sfn "${skill%/}" "$dir/$name"
+	done
+	log "linked personal skills into $dir"
+}
+
+# Instructions and skills. Only the shared instructions: config/AGENTS.local.md
+# is for local agents.
 link git "$DOTFILES/home/.agents/skills/vcs/ops"
+spread_skills "$HOME/.agents/skills" || true
 link "$DOTFILES/config/AGENTS.md" "$HOME/.claude/CLAUDE.md"
-link "$DOTFILES/home/.agents/skills" "$HOME/.claude/skills"
+spread_skills "$HOME/.claude/skills" || true
 # Only AGENTS.md: the VM's ~/.codex may already hold Codex's own login and
 # config, and our local config.toml carries local paths and local-only hooks.
 link "$DOTFILES/config/AGENTS.md" "$HOME/.codex/AGENTS.md" || home_read_only=1
@@ -73,6 +95,7 @@ list_skills() {
 	local skill desc
 	for skill in "$@"; do
 		[ -f "$skill" ] || continue
+		local_only "$(basename "$(dirname "$skill")")" && continue
 		desc="$(sed -n 's/^description: *//p' "$skill" | head -1)"
 		if grep -q '^disable-model-invocation: *true' "$skill"; then
 			desc="(only when the user names it) $desc"
@@ -153,7 +176,7 @@ link_repo_skills() {
 	fi
 	for skill in "$DOTFILES"/home/.agents/skills/*/; do
 		name="$(basename "$skill")"
-		[ -f "$skill/SKILL.md" ] || continue
+		[ -f "$skill/SKILL.md" ] && ! local_only "$name" || continue
 		if [ -e "$dir/$name" ] && [ ! -L "$dir/$name" ]; then
 			log "$dir/$name exists in the repo, keeping the repo's version"
 			continue

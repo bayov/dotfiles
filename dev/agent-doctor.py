@@ -245,6 +245,62 @@ def _check_spread(
         checks.add("ok", f"{name} links each of {count} skills")
 
 
+def _check_imports(
+    checks: _Checks, name: str, path: Path, instructions: Path, shared: Config
+) -> None:
+    """Check that Claude's local CLAUDE.md imports the shared and local files.
+
+    Locally it's a two-line file of `@path` imports, so local agents get the
+    shared instructions plus the local-only ones, and cloud agents only the
+    shared ones.
+    """
+    try:
+        lines = {
+            _path(line[1:].strip()).resolve()
+            for line in path.read_text().splitlines()
+            if line.startswith("@")
+        }
+    except OSError as exc:
+        checks.add("error", f"{name} · {exc}")
+        return
+    wanted = {instructions, _path(shared["local_instructions"])}
+    if missing := {p for p in wanted if p.resolve() not in lines}:
+        checks.add("error", f"{name} doesn't import {_names(map(_short, missing))}")
+    else:
+        checks.add("ok", f"{name} imports {_names(map(_short, wanted))}")
+
+
+def _check_developer_instructions(
+    checks: _Checks, path: Path, settings: Config, shared: Config
+) -> None:
+    """Check that Codex's developer_instructions is a copy of the local file."""
+    local = _path(shared["local_instructions"])
+    try:
+        want = local.read_text().strip()
+    except OSError as exc:
+        checks.add("error", f"{_short(local)} · {exc}")
+        return
+    if settings.get("developer_instructions", "").strip() == want:
+        checks.add("ok", f"{_short(path)} developer_instructions = {_short(local)}")
+    else:
+        checks.add(
+            "error",
+            f"{_short(path)} developer_instructions differs from {_short(local)}"
+            " · copy it over",
+        )
+
+
+def _check_cloud_skills(
+    checks: _Checks, name: str, path: Path, local_only: set[str]
+) -> None:
+    """Check that the bootstrap left the local-only skills out of the cloud."""
+    names = {child.name for child in path.iterdir()}
+    if leaked := names & local_only:
+        checks.add("error", f"{name} has local-only {_names(leaked)}")
+    else:
+        checks.add("ok", f"{name} · {len(names)} skills, none local-only")
+
+
 def _check_links(
     checks: _Checks,
     agent: Config,
@@ -254,12 +310,19 @@ def _check_links(
 ) -> None:
     instructions = _path(shared["instructions"])
     skills = _path(shared["skills"])
+    local = agent["where"] == "local" and "local_instructions" in shared
     for name in agent["instructions"]:
-        if checks.link(_path(name), instructions, directory=False):
+        path = _path(name)
+        if local and agent["product"] == "claude":
+            _check_imports(checks, name, path, instructions, shared)
+        elif checks.link(path, instructions, directory=False):
             checks.add("ok", f"{name} -> {_short(instructions)}")
+    local_only = set(shared.get("local_only_skills", []))
     for name in agent["skills"]:
         path = _path(name)
-        if path.is_dir() and path.resolve() != skills.resolve():
+        if agent["where"] == "cloud" and path.is_dir():
+            _check_cloud_skills(checks, name, path, local_only)
+        elif path.is_dir() and path.resolve() != skills.resolve():
             _check_spread(checks, name, path, skills, count)
         elif checks.link(path, skills, directory=True):
             checks.add("ok", f"{name} -> {_short(skills)} · {count} skills")
@@ -413,6 +476,10 @@ def _check_settings(
         )
         if settings is not None:
             _check_servers(checks, manifest, agent, sources, _short(path))
+            if agent["where"] == "local" and "local_instructions" in manifest["shared"]:
+                _check_developer_instructions(
+                    checks, path, settings, manifest["shared"]
+                )
         hooks = HOME / ".codex/hooks.json"
         if (data := checks.read(hooks, bool(agent.get("hooks")))) is not None:
             _check_hooks(checks, hooks, data, agent)
