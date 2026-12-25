@@ -113,9 +113,12 @@ product = "claude"
 where = "cloud"
 role = "worker"
 instructions = ["~/.claude/CLAUDE.md"]
-# Claude cloud doesn't read ~/.claude/skills. The bootstrap also links personal
-# skills into each repo's skills folder, which is what the session reads.
-skills = ["~/.claude/skills"]
+# Claude cloud doesn't read ~/.claude/skills, only each repo's own skills
+# folder. So the bootstrap links the personal skills (minus local_only_skills)
+# into the skills folder of every repo next to dotfiles, and agent-doctor
+# checks those links.
+skills = []
+repo_skill_links = true
 vcs = "git"
 plugins = []
 mcp_servers = []
@@ -139,6 +142,9 @@ role = "worker"
 # global instructions plus a list of personal skills with their paths.
 instructions = []
 skills = []
+# That file, relative to dotfiles. agent-doctor checks it has the shared
+# instructions, nothing from local_instructions and no local-only skill.
+workspace_instructions = "../AGENTS.md"
 vcs = "git"
 plugins = []
 mcp_servers = []

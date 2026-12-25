@@ -5,18 +5,20 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tomllib
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, TypeVar, cast
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "config/agents.toml"
 HOME = Path.home()
 CLAUDE_PLUGINS = HOME / ".claude/plugins"
+CLAUDE_LOCAL_SETTINGS = HOME / ".claude/settings.local.json"
 SERVER_CLIS = {"datadog": "pup", "github": "gh"}
 PROMPT = (
     "Without running tools, reply with three lines: the number of skills "
@@ -25,6 +27,7 @@ PROMPT = (
 )
 CONFIG_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 Config = dict[str, Any]
+T = TypeVar("T")
 
 
 def _path(name: str) -> Path:
@@ -126,17 +129,29 @@ def _walk(root: Path, exclude: set[str]) -> Iterator[tuple[Path, list[str]]]:
         yield Path(folder), sorted(files)
 
 
-def _vcs_commands(text: str) -> Iterator[int]:
+def _fenced(text: str) -> Iterator[tuple[int, str, bool]]:
+    """Yield each stripped line with its number and whether it's in a fence.
+
+    The fence lines themselves are left out.
+    """
     fence = ""
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
         if fence:
             if stripped.startswith(fence) and not stripped.strip(fence[0]):
                 fence = ""
-            elif stripped.startswith(("git ", "jj ")):
-                yield number
+            else:
+                yield number, stripped, True
         elif match := re.match(r"`{3,}|~{3,}", stripped):
             fence = match[0]
+        else:
+            yield number, stripped, False
+
+
+def _vcs_commands(text: str) -> Iterator[int]:
+    for number, line, fenced in _fenced(text):
+        if fenced and line.startswith(("git ", "jj ")):
+            yield number
 
 
 def _lint_commands(checks: _Checks, relative: Path, text: str) -> None:
@@ -197,7 +212,8 @@ def _check_explicit_only(checks: _Checks, root: Path) -> None:
             continue
         policy = skill.parent / "agents/openai.yaml"
         text = policy.read_text() if policy.is_file() else ""
-        if not re.search(r"allow_implicit_invocation:\s*false\b", text):
+        # A commented-out line doesn't set the policy.
+        if not re.search(r"(?m)^[^#\n]*allow_implicit_invocation:\s*false\b", text):
             missing.append(skill.parent.name)
     if missing:
         checks.add(
@@ -223,6 +239,30 @@ def _check_operations(
             )
 
 
+def _guard(
+    checks: _Checks, default: T, check: Callable[..., T], *args: Any
+) -> T:
+    """Run one check function and turn a bad value into an error row.
+
+    One wrong value in agents.toml or a settings file (say a string where a
+    list goes) used to end every check after it for that agent. Now only that
+    check fails, and the others still run.
+    """
+    try:
+        return check(checks, *args)
+    except CONFIG_ERRORS as exc:
+        label = check.__name__.lstrip("_").removeprefix("check_")
+        checks.add("error", f"{label.replace('_', ' ')} · {exc}")
+        return default
+
+
+def _personal_skills(shared: Config) -> tuple[Path, set[str], set[str]]:
+    """Return the personal skills folder, its skill names and the local-only ones."""
+    skills = _path(shared["skills"])
+    names = {p.parent.name for p in skills.glob("*/SKILL.md")}
+    return skills, names, set(shared.get("local_only_skills", []))
+
+
 def _check_spread(
     checks: _Checks, name: str, path: Path, skills: Path, count: int
 ) -> None:
@@ -230,11 +270,15 @@ def _check_spread(
 
     Claude's ~/.claude/skills is one, so that the skills Claude syncs from
     claude.ai (in synced/) stay out of the folder Codex reads.
+
+    Anything else in it is reported too. A dangling link left by a renamed
+    skill, or a skill added by hand, means Claude sees skills Codex doesn't.
     """
     expected = {p.parent.name for p in skills.glob("*/SKILL.md")}
+    children = list(path.iterdir())
     linked = {
         child.name
-        for child in path.iterdir()
+        for child in children
         if child.is_symlink() and child.resolve() == (skills / child.name)
     }
     if missing := expected - linked:
@@ -243,6 +287,9 @@ def _check_spread(
         )
     else:
         checks.add("ok", f"{name} links each of {count} skills")
+    allowed = (linked & expected) | {"synced"}
+    if extra := {child.name for child in children} - allowed:
+        checks.add("warn", f"{name} extra {_names(extra)}")
 
 
 def _check_imports(
@@ -252,17 +299,23 @@ def _check_imports(
 
     Locally it's a two-line file of `@path` imports, so local agents get the
     shared instructions plus the local-only ones, and cloud agents only the
-    shared ones.
+    shared ones. An `@` line inside a code fence is an example, not an import.
     """
     try:
-        lines = {
-            _path(line[1:].strip()).resolve()
-            for line in path.read_text().splitlines()
-            if line.startswith("@")
-        }
+        text = path.read_text()
     except OSError as exc:
         checks.add("error", f"{name} · {exc}")
         return
+    lines = {
+        _path(line[1:].strip()).resolve()
+        for _, line, fenced in _fenced(text)
+        if line.startswith("@") and not fenced
+    }
+    # Claude skips an import it can't find without saying so.
+    if broken := {p for p in lines if not p.is_file()}:
+        checks.add(
+            "error", f"{name} imports missing {_names(map(_short, broken))}"
+        )
     wanted = {instructions, _path(shared["local_instructions"])}
     if missing := {p for p in wanted if p.resolve() not in lines}:
         checks.add("error", f"{name} doesn't import {_names(map(_short, missing))}")
@@ -290,26 +343,111 @@ def _check_developer_instructions(
         )
 
 
-def _check_cloud_skills(
-    checks: _Checks, name: str, path: Path, local_only: set[str]
+def _first_heading(path: Path) -> str:
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            return line.strip()
+    raise ValueError(f"{_short(path)} has no heading")
+
+
+def _check_workspace_instructions(
+    checks: _Checks, agent: Config, shared: Config
 ) -> None:
-    """Check that the bootstrap left the local-only skills out of the cloud."""
-    names = {child.name for child in path.iterdir()}
-    if leaked := names & local_only:
-        checks.add("error", f"{name} has local-only {_names(leaked)}")
+    """Check the AGENTS.md the bootstrap writes next to the repos for Codex cloud.
+
+    Codex cloud chats have a read-only home, so this file is all they read. It
+    must hold the shared instructions, nothing from the local-only ones, and a
+    skill list without the local-only skills. We find each file by its first
+    heading. The bootstrap only writes it when the home is read-only, so a
+    missing file is fine.
+    """
+    name = agent.get("workspace_instructions")
+    if not name:
+        return
+    path = _path(name).resolve()
+    if not path.is_file():
+        checks.add("info", f"{_short(path)} not written · home is writable")
+        return
+    lines = set(path.read_text(encoding="utf-8").splitlines())
+    text = "\n".join(lines)
+    problems: list[str] = []
+    heading = _first_heading(_path(shared["instructions"]))
+    if heading not in lines:
+        problems.append(f"no {heading!r} from {shared['instructions']}")
+    if local := shared.get("local_instructions"):
+        heading = _first_heading(_path(local))
+        if heading in lines:
+            problems.append(f"has {heading!r} from {local}")
+    _, personal, local_only = _personal_skills(shared)
+    # A skill the agent may start by itself gets a line with its SKILL.md
+    # path. Slash-only skills share one line that only names them.
+    listed = set(re.findall(r"/([\w.-]+)/SKILL\.md`", text))
+    for names in re.findall(r"(?m)^- Only when the user names them[^:]*: (.+?)\. ", text):
+        listed.update(name.strip() for name in names.split(","))
+    if leaked := listed & local_only:
+        problems.append(f"lists local-only {_names(leaked)}")
+    if missing := personal - local_only - listed:
+        problems.append(f"missing skills {_names(missing)}")
+    if problems:
+        checks.add("error", " · ".join([_short(path), *problems]))
     else:
-        checks.add("ok", f"{name} · {len(names)} skills, none local-only")
+        checks.add(
+            "ok", f"{_short(path)} · shared instructions · {len(listed)} skills"
+        )
 
 
-def _check_links(
-    checks: _Checks,
-    agent: Config,
-    shared: Config,
-    count: int,
-    operations: set[str],
+def _repo_skills_folder(repo: Path) -> Path:
+    """Return the skills folder the bootstrap links into, as it picks it."""
+    if (repo / ".claude/skills").exists():
+        return (repo / ".claude/skills").resolve()
+    if (repo / ".agents/skills").is_dir():
+        return (repo / ".agents/skills").resolve()
+    return repo / ".claude/skills"
+
+
+def _check_repo_skill_links(
+    checks: _Checks, agent: Config, shared: Config
 ) -> None:
+    """Check the personal skills in each repo attached to a Claude cloud session.
+
+    Claude cloud only reads the repo's own skills folder, so the bootstrap links
+    each personal skill into it, minus the local-only ones. The attached repos
+    sit next to our dotfiles clone. A repo's own skill with the same name as a
+    personal one wins, and counts as present.
+    """
+    if not agent.get("repo_skill_links"):
+        return
+    skills, personal, local_only = _personal_skills(shared)
+    repos = sorted(
+        repo
+        for repo in ROOT.parent.iterdir()
+        if (repo / ".git").is_dir() and repo.resolve() != ROOT
+    )
+    if not repos:
+        checks.add("warn", f"no repos next to {_short(ROOT)} to link skills into")
+    for repo in repos:
+        folder = _repo_skills_folder(repo)
+        children = list(folder.iterdir()) if folder.is_dir() else []
+        linked = {
+            child.name
+            for child in children
+            if child.is_symlink()
+            and child.resolve() == (skills / child.name).resolve()
+        }
+        own = {child.name for child in children if not child.is_symlink()}
+        problems: list[str] = []
+        if missing := personal - local_only - linked - own:
+            problems.append(f"missing {_names(missing)}")
+        if leaked := linked & local_only:
+            problems.append(f"has local-only {_names(leaked)}")
+        if problems:
+            checks.add("error", " · ".join([_short(folder), *problems]))
+        else:
+            checks.add("ok", f"{_short(folder)} · {len(linked)} personal skills")
+
+
+def _check_instructions(checks: _Checks, agent: Config, shared: Config) -> None:
     instructions = _path(shared["instructions"])
-    skills = _path(shared["skills"])
     local = agent["where"] == "local" and "local_instructions" in shared
     for name in agent["instructions"]:
         path = _path(name)
@@ -317,17 +455,27 @@ def _check_links(
             _check_imports(checks, name, path, instructions, shared)
         elif checks.link(path, instructions, directory=False):
             checks.add("ok", f"{name} -> {_short(instructions)}")
-    local_only = set(shared.get("local_only_skills", []))
+
+
+def _check_skills(
+    checks: _Checks, agent: Config, shared: Config, count: int
+) -> None:
+    skills = _path(shared["skills"])
     for name in agent["skills"]:
         path = _path(name)
-        if agent["where"] == "cloud" and path.is_dir():
-            _check_cloud_skills(checks, name, path, local_only)
-        elif path.is_dir() and path.resolve() != skills.resolve():
+        if path.is_dir() and path.resolve() != skills.resolve():
             _check_spread(checks, name, path, skills, count)
         elif checks.link(path, skills, directory=True):
             checks.add("ok", f"{name} -> {_short(skills)} · {count} skills")
+
+
+def _check_vcs(
+    checks: _Checks, agent: Config, shared: Config, operations: set[str]
+) -> None:
+    skills = _path(shared["skills"])
     flavor = agent["vcs"]
-    marker = _marker(".agent-vcs", "jj")
+    # Agents use git now, so a checkout without the marker means git.
+    marker = _marker(".agent-vcs", "git")
     if marker != flavor:
         checks.add("error", f".agent-vcs · {marker} · expected {flavor}")
     ops = skills / "vcs/ops"
@@ -412,7 +560,7 @@ def _expand_command(command: str) -> str:
 
 
 def _check_hooks(
-    checks: _Checks, path: Path, settings: Config, agent: Config
+    checks: _Checks, label: str, settings: Config, agent: Config
 ) -> None:
     actual = {
         event: [
@@ -432,65 +580,148 @@ def _check_hooks(
             map(_expand_command, wanted)
         ):
             differences.append(f"{event} {commands} · expected {wanted}")
-    label = f"{_short(path)} hooks"
+    label = f"{label} hooks"
     if differences:
         checks.add("error", " · ".join([label, *differences]))
     else:
         checks.add("ok", f"{label} · {sum(map(len, actual.values()))}")
 
 
+def _check_hook_programs(checks: _Checks, agent: Config) -> None:
+    """Check that the program of each hook in agents.toml exists.
+
+    A hook whose script was renamed or never linked still matches the settings
+    file, so we look for the program itself (the first word of the command).
+    """
+    commands = [c for group in agent.get("hooks", {}).values() for c in group]
+    missing = {
+        command
+        for command in commands
+        if not shutil.which(_expand_command(shlex.split(command)[0]))
+    }
+    if missing:
+        checks.add("error", f"hook programs missing · {_names(missing)}")
+    elif commands:
+        checks.add("ok", f"hook programs · {len(commands)}")
+
+
+def _check_settings_link(checks: _Checks, path: Path, target: Path) -> None:
+    """Check that the settings file the agent loads is the one in dotfiles.
+
+    We read the live file below, but agents.toml names the repo file. They
+    differ when Codex rewrites ~/.codex/config.toml into a plain file, or when
+    ~/.claude/settings.json links to settings.personal.json.
+    """
+    if path.is_file() and path.resolve() == path.absolute():
+        checks.add(
+            "error", f"{_short(path)} is a plain file · link it to {_short(target)}"
+        )
+    elif checks.link(path, target, directory=False):
+        checks.add("ok", f"{_short(path)} -> {_short(target)}")
+
+
+def _merge_local_settings(checks: _Checks, settings: Config) -> Config:
+    """Add ~/.claude/settings.local.json on top of settings.json.
+
+    Claude reads both. Hooks from both files run, and a plugin switched on or
+    off in the local file wins.
+    """
+    local = checks.read(CLAUDE_LOCAL_SETTINGS, required=False)
+    if local is None:
+        return settings
+    hooks = {event: list(groups) for event, groups in settings.get("hooks", {}).items()}
+    for event, groups in local.get("hooks", {}).items():
+        hooks.setdefault(event, []).extend(groups)
+    return {
+        **settings,
+        **local,
+        "enabledPlugins": {
+            **settings.get("enabledPlugins", {}),
+            **local.get("enabledPlugins", {}),
+        },
+        "hooks": hooks,
+    }
+
+
+def _check_plugins(
+    checks: _Checks, label: str, settings: Config, agent: Config
+) -> set[str]:
+    if agent["product"] == "claude":
+        enabled = {
+            k for k, v in settings.get("enabledPlugins", {}).items() if v is True
+        }
+    else:
+        enabled = {
+            k
+            for k, v in settings.get("plugins", {}).items()
+            if v.get("enabled") is True
+        }
+    checks.compare(f"{label} plugins", enabled, agent["plugins"])
+    return enabled
+
+
+def _check_slack(
+    checks: _Checks, manifest: Config, agent: Config, names: set[str]
+) -> None:
+    slack = {n for n in names if "slack" in n.lower()}
+    if slack and agent["product"] not in manifest["policy"]["slack_allowed"]:
+        checks.add("error", f"agents.toml blocks Slack · {_names(slack)}")
+    else:
+        checks.add("ok", "agents.toml Slack policy")
+
+
 def _check_settings(
     checks: _Checks, manifest: Config, agent: Config, repos: list[Path]
 ) -> None:
+    """Check the settings files the agent loads, not the copies in dotfiles."""
     claude = agent["product"] == "claude"
-    default = "~/.claude/settings.json" if claude else "~/.codex/config.toml"
-    path = _path(agent.get("settings", default))
+    path = HOME / (".claude/settings.json" if claude else ".codex/config.toml")
+    if "settings" in agent:
+        _guard(checks, None, _check_settings_link, path, _path(agent["settings"]))
     required = agent.get("hooks" if claude else "mcp_servers")
     settings = checks.read(path, bool(agent["plugins"] or required))
+    label = _short(path)
+    if claude and settings is not None and CLAUDE_LOCAL_SETTINGS.is_file():
+        settings = _guard(checks, settings, _merge_local_settings, settings)
+        label += " + settings.local.json"
     enabled: set[str] = set()
     if settings is not None:
-        if claude:
-            enabled = {
-                k
-                for k, v in settings.get("enabledPlugins", {}).items()
-                if v is True
-            }
-        else:
-            enabled = {
-                k
-                for k, v in settings.get("plugins", {}).items()
-                if v.get("enabled") is True
-            }
-        checks.compare(f"{_short(path)} plugins", enabled, agent["plugins"])
+        enabled = _guard(checks, set(), _check_plugins, label, settings, agent)
 
     if claude:
-        connectors = _claude_plugins(checks, agent, enabled)
-        sources = _claude_servers(checks, repos, bool(agent["mcp_servers"]))
-        _check_servers(checks, manifest, agent, sources, "~/.claude.json")
+        connectors = _guard(checks, set(), _claude_plugins, agent, enabled)
+        sources = _guard(
+            checks, {}, _claude_servers, repos, bool(agent["mcp_servers"])
+        )
+        _guard(
+            checks, None, _check_servers, manifest, agent, sources, "~/.claude.json"
+        )
         if settings is not None:
-            _check_hooks(checks, path, settings, agent)
+            _guard(checks, None, _check_hooks, label, settings, agent)
     else:
         connectors = set(agent.get("connectors", []))
         sources = dict.fromkeys(
             (settings or {}).get("mcp_servers", {}), _short(path)
         )
         if settings is not None:
-            _check_servers(checks, manifest, agent, sources, _short(path))
+            _guard(checks, None, _check_servers, manifest, agent, sources, label)
             if agent["where"] == "local" and "local_instructions" in manifest["shared"]:
-                _check_developer_instructions(
-                    checks, path, settings, manifest["shared"]
+                _guard(
+                    checks,
+                    None,
+                    _check_developer_instructions,
+                    path,
+                    settings,
+                    manifest["shared"],
                 )
         hooks = HOME / ".codex/hooks.json"
         if (data := checks.read(hooks, bool(agent.get("hooks")))) is not None:
-            _check_hooks(checks, hooks, data, agent)
-
-    slack = {
-        n for n in enabled | connectors | sources.keys() if "slack" in n.lower()
-    }
-    if slack and agent["product"] not in manifest["policy"]["slack_allowed"]:
-        checks.add("error", f"agents.toml blocks Slack · {_names(slack)}")
-    else:
-        checks.add("ok", "agents.toml Slack policy")
+            _guard(checks, None, _check_hooks, _short(hooks), data, agent)
+    _guard(checks, None, _check_hook_programs, agent)
+    _guard(
+        checks, None, _check_slack, manifest, agent,
+        enabled | connectors | sources.keys(),
+    )
 
 
 def _run(checks: _Checks, command: list[str], *, live: bool) -> None:
@@ -565,12 +796,30 @@ def _check_repo(repo: Path, skills: list[Path]) -> _Checks:
     return checks
 
 
+def _linked_root() -> Path | None:
+    """Return the dotfiles checkout that ~/.agents points into, if any."""
+    target = (HOME / ".agents").resolve()
+    if target.parts[-2:] == ("home", ".agents") and target.is_dir():
+        return target.parent.parent
+    return None
+
+
 def _doctor(
     args: argparse.Namespace, manifest: Config, groups: dict[str, _Checks]
 ) -> None:
     where = args.where or (
         "cloud" if _marker(".machine-profile", "local") == "cloud" else "local"
     )
+    if where == "local" and (linked := _linked_root()) not in {None, ROOT}:
+        # Run from a second clone (like a pool clone), every link points at
+        # the other checkout, and "run dev/link.py" would point $HOME here.
+        groups["shared"] = checks = _Checks()
+        checks.add(
+            "warn",
+            f"~/.agents points into {_short(cast('Path', linked))}, not this"
+            " checkout · run the doctor from there",
+        )
+        return
     shared = manifest["shared"]
     repos = [_path(p) for p in manifest["repos"].values()]
     repo_skills: dict[Path, list[Path]] = {}
@@ -596,11 +845,12 @@ def _doctor(
         ):
             checks.add("info", f"skipped ({status or agent['where']})")
             continue
-        try:
-            _check_links(checks, agent, shared, count, operations)
-            _check_settings(checks, manifest, agent, repos)
-        except CONFIG_ERRORS as exc:
-            checks.add("error", f"invalid setup · {exc}")
+        _guard(checks, None, _check_instructions, agent, shared)
+        _guard(checks, None, _check_skills, agent, shared, count)
+        _guard(checks, None, _check_vcs, agent, shared, operations)
+        _guard(checks, None, _check_workspace_instructions, agent, shared)
+        _guard(checks, None, _check_repo_skill_links, agent, shared)
+        _guard(checks, None, _check_settings, manifest, agent, repos)
         if args.live and where == "local":
             _live(checks, agent["product"])
     groups["shared"] = common
