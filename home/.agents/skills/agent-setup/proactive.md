@@ -17,6 +17,31 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
   Codex cloud environment, add schedules (for example a morning PR check).
 - Keep local computer access and saved logins off until the security page is
   read.
+- Local computer access (read 2026-12-27,
+  [computers and apps](https://learn.chatgpt.com/codex/dots/computers-and-apps)):
+  opt-in per computer from the dot profile. The computer must stay online with
+  the ChatGPT app open. The docs say it can manage local Codex tasks. They
+  don't say whether it gets a plain shell.
+- It can start ChatGPT and Codex threads and follow up on threads it started.
+  The docs don't mention other vendors' agents, custom MCP servers, or a
+  webhook or API to trigger it.
+- Uses account plugins (GitHub, Gmail, Drive) and Slack as a channel. Local
+  skills need a connected computer.
+- Model: the docs name GPT-6.1 Terra. Effort isn't settable in the docs.
+- No zero data retention for dots or for tasks with local computer access.
+
+### Reaching Claude Code from a dot
+
+There's no built-in link. The only path is local computer access running the
+`claude` CLI on that computer (untested, 2026-12-27):
+
+- `claude agents --json`: active local sessions, interactive and background,
+  with id, cwd, name and state. Add `--all` for finished background ones.
+- `claude logs <id>`: a background session's recent output.
+- `claude --bg "<task>"`: start a background session. `claude --bg --resume
+  <id> "<message>"` continues one.
+- `claude --cloud "<task>"` (with `--environment <id>`): start a cloud session.
+  Listing cloud sessions from the CLI is **unverified**.
 
 ## Claude Duet
 
