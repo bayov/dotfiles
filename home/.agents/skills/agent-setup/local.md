@@ -8,6 +8,10 @@ Read 2026-12-21.
 - `CLAUDE.md` is two `@~/dotfiles/...` import lines: the shared
   `config/AGENTS.md` and the local-only `config/AGENTS.local.md`. Tested
   2026-12-25 with `claude -p`: both load.
+- Folders added with `--add-dir` or Desktop's Add folder don't load their
+  `CLAUDE.md` (tested 2026-12-26). `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`
+  turns that on. We leave it off on purpose, so only the main folder's
+  instructions take up context.
 - Plugins: `enabledPlugins` in `settings.cato.json`. IT-managed plugins come
   from `/Library/Application Support/ClaudeCode/`.
 - MCP servers: `claude mcp add|remove <name> -s user|local|project`. Local and
@@ -23,6 +27,8 @@ Read 2026-12-21.
 - `developer_instructions` in `config.toml` adds instructions after
   `AGENTS.md`. We use it for the local-only `config/AGENTS.local.md`, because
   Codex can't include a file. Check with `codex debug prompt-input`.
+- `--add-dir` only makes a folder writable. Its `AGENTS.md` doesn't load
+  (tested 2026-12-26), and there's no switch for it. We keep it that way.
 - Model `gpt-6.3-astra`. An old CLI only offers older models and rejects newer ones with "model_not_in_accessible_catalog", so update it first (`npm i -g @openai/codex`). 0.154 lacked 6.3, and 0.180 has it (2026-12-23).
   Test a model with a one-line `codex exec` before using it.
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir
