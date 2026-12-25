@@ -23,41 +23,9 @@ The new PR must be tied to a Linear issue. Identify the issue ID:
 
 ### Team routing
 
-Pick the team that owns the **code being changed**, not the team of the person
-reporting the bug or asking for the feature. Match against the top-level
-directories first; fall through to the topic rules; default to `R&D` only if
-nothing else fits.
-
-The **team name** below (leftmost column, minus the prefix) is what
-`create-issue.sh "{title}" "{name}"` expects. It must match a Linear team name
-exactly as it appears in your workspace (the script matches `viewer.teams`).
-Only teams you belong to are listed; code owned by other teams (end-users /
-browser extension, AI Scout, AI Security for Apps / Guard policy UI) defaults to
-`R&D`, since you cannot file to a team you are not a member of.
-
-| Team (issue prefix)              | Owns                                                                                                                                              | Typical changes                                                                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Aim Engine** (`ENG-`)          | `engine/`, `classifiers_monitoring/`                                                                                                              | Detectors, classifiers, PII/secrets/PHI/TSI logic, model serving, regex/perf, detection metrics                                  |
-| **AI Security Platform** (`FW-`) | `firewall/`, `ai_security_graphql/`, Outpost, Guards/FirewallKey, config-sync                                                                     | Firewall gateway, GraphQL, Outpost deployment, Guard/Key migrations, CRDs, MFE↔FE alignment                                      |
-| **R&D** (`HS-`)                  | `libraries/`, `schema/`, `protos/`, `openapi/`, `deployment/`, `justfiles/`, `.github/`, monorepo root, generated-client tooling, repo-wide CI/CD | Shared infra, CI/CD, monorepo tooling, deploys, cross-cutting refactors, and any product area owned by a team you cannot file to |
-
-**Tie-breakers:**
-
-- A change touches multiple product directories → `R&D` if it's shared infra
-  (`libraries/`, `schema/`, protos, CI). Otherwise pick the team whose feature
-  is the _driver_ of the change; the others are ride-alongs.
-- A change in `discovery/api_server/` (the monolith) → route by the app under
-  `apps/` it touches. A Guard/firewall app → `AI Security Platform`; a detection
-  app → `Aim Engine`; anything owned by a team you cannot file to (e.g.
-  `apps/ai_scout_be`) or pure monolith plumbing (auth, dependencies, shared
-  routers) → `R&D`.
-- A change in `web/webapp_workspace/webapp/` → route by the product surface the
-  page/feature belongs to. Webapp-wide chrome, or a page owned by a team you
-  cannot file to (e.g. a Scout page → AgenTeam, a Guard policy page → AI
-  Security for Apps) → `R&D`.
-- Bug fix → team that owns the code path, even if the bug was reported by
-  another team.
-- Genuine ambiguity → R&D, and surface the call to the user.
+Pick the team per `20-knowledge/company/linear-team-routing.md` in the notes
+vault (`~/notes` locally, or the `notes` repo next to dotfiles in cloud). It maps code areas to teams, because that's internal
+detail that stays out of this public repo. Without the vault, use `R&D`.
 
 On `team 'X' not found` (exit 2), retry once with `R&D` as the team argument and
 tell the user team selection failed. Ask the user to confirm the team only if

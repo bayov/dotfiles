@@ -7,8 +7,12 @@ source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 
 set -gx JJ_DEFAULT_LOG_REVSETS 'trunk() | bookmarks() & trunk().. | mine() & trunk().. & ~(::(bookmarks() | remote_bookmarks()))'
 
+# Cato-internal values (like the frontend dev PROXY_HOST) live in the private
+# notes vault, because this repo is public.
+set -l private ~/notes/20-knowledge/tools/cato-shell-env.fish
+test -f $private; and source $private
+
 # For `frontend` development
-set -gx PROXY_HOST cc.dev-us1-m1.catonet.works
 set -gx CMA_FRONTEND_REPO_PATH /Users/hagai.akibayov/projects/frontend
 
 # For frontend local API gateway devcontainer

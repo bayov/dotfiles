@@ -20,18 +20,5 @@ Status: calibrated on 1 PR.
 
 ## Calibration log
 
-### cato-aisecurity/haka#19681 (2026-11-04)
-
-Multi control plane config-sync client, wired into the firewall (Go, 15 files).
-Drafted 3 comments. I kept 2 (both shortened) and approved.
-
-Kept:
-
-- Startup fails when any control plane fails its initial sync. Asked as "do we
-  block startup ...", with a loose "maybe gate only on default".
-- Subscriber logs don't name the control plane (metrics do).
-
-Dropped:
-
-- Unused passthroughs on the new multi client (`GetFeatureFlags`,
-  `ForwardFeatureFlagEvents`, `Config()`). Dead code in a new file.
+In `20-knowledge/standards/code-review-calibration-backend.md` in the notes vault
+(`~/notes` locally, or the `notes` repo next to dotfiles in cloud).

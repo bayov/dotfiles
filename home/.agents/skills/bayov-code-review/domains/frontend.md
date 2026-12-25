@@ -18,28 +18,5 @@ Status: calibrated on 1 PR.
 
 ## Calibration log
 
-### cato-networks/server-services#19445 (2026-10-25)
-
-Custom detector UI, 28 files. Drafted 9 comments. I kept 5 (all rephrased) and
-approved.
-
-Kept:
-
-- An EDM table component renamed to a generated API type name (asked as a
-  question).
-- Delete greyed out during each 10s usage poll (`isFetching` vs `isLoading`).
-- "used by 1 Engine Profiles".
-- A group explanation that repeats its title on screen.
-- "Mark" and "Flag" used for the same action.
-
-Dropped:
-
-- A confirm before "Refresh conditions" wipes saved conditions. The author chose
-  replace-all on purpose.
-- An open add form that survives a refresh and loses its condition when the
-  refresh fails. It needs three unlikely steps, and the author already called a
-  similar case out of scope.
-- `preventionTitle` now has the same text as `label`. A refactor nit.
-- Re-export shims left "so callers are unaffected". A refactor nit.
-- A component test that should fail on a renamed label. CI shows it.
-- The PR description doesn't mention half the changes. Process, not code.
+In `20-knowledge/standards/code-review-calibration-frontend.md` in the notes vault
+(`~/notes` locally, or the `notes` repo next to dotfiles in cloud).

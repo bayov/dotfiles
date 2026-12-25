@@ -121,7 +121,7 @@
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: None configured",
       "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar — note this repo contains 20-knowledge/runbooks/prod-db-access.md, 60-plan/config-sync-followups/tasks/35-helm-subscriber-dependency-include.md, 60-plan/engine-stage-observability/tasks/01-engine-root-span-and-trace-retention.md, 92-agent-skills/promote/references/classification-examples.md as sensitive-looking paths (unverified, filename-scan only)",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar — the notes vault (~/notes) holds private work notes, people notes and runbooks, so treat all of it as confidential",
       "**Data retention / declassification**: None configured",
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (hyphen/underscore/dot-delimited — e.g. matches `prod-db`, not `producer`)",
       "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",

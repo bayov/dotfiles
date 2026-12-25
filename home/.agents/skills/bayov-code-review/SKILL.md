@@ -22,10 +22,16 @@ myself, in words I would use.
 
 ## Files
 
-- `voice.md`: how I phrase comments, with real before/after pairs.
+- `voice.md`: how I phrase comments.
 - `auditor.md`: the brief for one auditor subagent.
-- `domains/*.md`: the bar for each kind of code, plus a calibration log. Each
-  file starts with the paths it applies to.
+- `domains/*.md`: the bar for each kind of code. Each file starts with the
+  paths it applies to.
+- In the notes vault (`~/notes` locally, or the `notes` repo next to dotfiles in cloud), under
+  `20-knowledge/standards/`: `code-review-voice-examples.md` (real before/after
+  pairs) and `code-review-calibration-<domain>.md` (calibration logs). They
+  quote internal PRs, so they stay out of this public repo. Read them when the
+  vault is there. Calibrate writes to them, then commits and pushes the vault
+  per its `AGENTS.md`.
 
 ## 1. Gather context
 
@@ -176,10 +182,10 @@ Run with `calibrate <pr>` after I submit a review that this skill drafted.
 3. Match each draft comment to a submitted one by path and nearby line. Sort
    each into kept as is, rephrased, dropped, or added by me.
 4. Update the files:
-   - Rephrased: add a before/after pair to `voice.md` only when it shows a
+   - Rephrased: add a before/after pair to `code-review-voice-examples.md` only when it shows a
      pattern the rules don't cover yet. Turn a clear pattern into a rule. Keep
      about 8 pairs and replace the weakest one.
-   - Dropped, or added by me: log it in the domain file's calibration log, and
+   - Dropped, or added by me: log it in that domain's `code-review-calibration-<domain>.md`, and
      change that domain's bar when it shows a rule. A comment I added that the
      draft record lists as dropped means the bar was too high there.
    - Move a rule into the generic bar only after it holds in two domains.
