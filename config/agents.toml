@@ -28,7 +28,7 @@ instructions = "config/AGENTS.md"
 local_instructions = "config/AGENTS.local.md"
 # Skills that only make sense locally. dev/cloud-bootstrap.sh leaves them out
 # of cloud sessions. Keep this on one line, the bootstrap greps it.
-local_only_skills = ["done"]
+local_only_skills = ["done", "prod-db-query", "prod-k8s-access"]
 skills = "home/.agents/skills"
 # Repo skill folders we expect in the repos the agents work in.
 repo_skills = ["haka:.agents/skills", "notes:92-agent-skills"]
