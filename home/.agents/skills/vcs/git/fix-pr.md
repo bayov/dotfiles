@@ -7,7 +7,7 @@ and wait for re-review after every push.
 ## 1. Resolve repo
 
 Set `OWNER` and `REPO` per [Repo owner and name](basics.md#repo-owner-and-name).
-Use GitHub REST throughout.
+Use GitHub REST, except for resolving bot threads, which only GraphQL can do.
 
 ## 2. Determine PR number
 
@@ -96,9 +96,13 @@ gh api repos/$OWNER/$REPO/actions/jobs/$JOB_ID/logs
 
 ### Review threads
 
-REST can't read or change thread resolution. Never try to resolve a thread.
-Treat it as open when the last comment isn't ours. Fetch every author and
-page, then group replies under the first comment's numeric ID.
+Resolve a bot's thread once it's fixed or answered, per
+[Closing a codex comment](codex-reviews.md#closing-a-codex-comment). Leave a
+thread opened by a person for them or the user to resolve.
+
+REST can't read thread resolution. Treat a thread as open when the last
+comment isn't ours. Fetch every author and page, then group replies under
+the first comment's numeric ID.
 
 ```bash
 set -o pipefail

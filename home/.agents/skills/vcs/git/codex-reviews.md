@@ -36,9 +36,11 @@ Judge the finding yourself. These actions apply only to bot findings.
 If a human has joined the discussion, keep their reply private per
 [fix-pr.md](fix-pr.md) §7.
 
-- Fixed and pushed → react 👍 and reply with the fix SHA. The reply makes
-  our comment last so the next poll can see the finding was handled.
-- Wrong or intentionally left alone → publish one short reason immediately.
+- Fixed and pushed → react 👍, reply with the fix SHA and resolve the thread.
+  The reply makes our comment last so the next poll can see the finding was
+  handled.
+- Wrong or intentionally left alone → publish one short reason immediately
+  and resolve the thread.
   For example, `**[Written by Claude]** The caller already checks the bounds.`
 - Ambiguous or beyond the scope gate → stop and ask the user.
 
@@ -51,4 +53,15 @@ Check for new comments before posting. Don't repeat an existing response.
 gh api repos/$OWNER/$REPO/pulls/comments/$ID/reactions -f content='+1'
 # Fixed or dismissed
 gh api repos/$OWNER/$REPO/pulls/$PR/comments/$ID/replies -f body="$REPLY"
+# Fixed or dismissed: find the thread, then resolve it
+THREAD=$(gh api graphql --paginate -f owner="$OWNER" -f repo="$REPO" -F pr="$PR" -f query='
+  query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){
+    repository(owner:$owner,name:$repo){pullRequest(number:$pr){
+      reviewThreads(first:100,after:$endCursor){
+        pageInfo{hasNextPage endCursor}
+        nodes{id isResolved comments(first:1){nodes{databaseId}}}}}}}' \
+  --jq ".data.repository.pullRequest.reviewThreads.nodes[]
+        | select(.comments.nodes[0].databaseId == $ID) | .id")
+gh api graphql -f t="$THREAD" -f query='
+  mutation($t:ID!){resolveReviewThread(input:{threadId:$t}){thread{isResolved}}}'
 ```
