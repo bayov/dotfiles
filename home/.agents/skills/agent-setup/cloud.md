@@ -114,7 +114,8 @@ for an orchestrator that isn't Claude, like a dot.
   - A jj repo has a detached HEAD, so the CLI offers to upload the local repo,
     with uncommitted changes, instead of starting from GitHub. Say no.
   - A clean git clone on a pushed branch starts from GitHub, but asks to trust
-    the folder the first time. The user answers that prompt.
+    the folder the first time, even under a trusted parent (see
+    [local.md](local.md)). The user answers that prompt.
 - Start from this Desktop app: its `start_session` tool with target cloud only
   works while the app window is on screen.
 - Start without the laptop: a routine with an API trigger. `POST

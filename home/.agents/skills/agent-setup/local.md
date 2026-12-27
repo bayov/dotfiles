@@ -12,6 +12,12 @@ Read 2026-12-21.
   `CLAUDE.md` (tested 2026-12-26). `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`
   turns that on. We leave it off on purpose, so only the main folder's
   instructions take up context.
+- Folder trust is per git repo. Trusting `~/workspaces` covers its plain
+  subfolders but not the clones inside it, so each clone asks once
+  ([docs](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust),
+  read 2026-12-27). There's no setting that trusts a whole tree of clones.
+  `claude -p` never asks. `claude --bg` from a script fails with "Workspace not
+  trusted" in an untrusted clone. Only the user grants trust.
 - Plugins: `enabledPlugins` in `settings.cato.json`. IT-managed plugins come
   from `/Library/Application Support/ClaudeCode/`.
 - MCP servers: `claude mcp add|remove <name> -s user|local|project`. Local and
