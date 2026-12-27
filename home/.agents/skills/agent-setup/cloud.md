@@ -102,6 +102,29 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
   branches. Set `AGENT_BRANCH_PREFIX=claude/` for them.
 - Usage counts against the same plan as local.
 
+### Driving cloud sessions from a script
+
+Read 2026-12-27 from the docs, untested. Useful for an orchestrator that isn't
+Claude, like a dot.
+
+- Start: `claude --cloud "<task>"` makes a session on the current repo and
+  branch, so push first. `--ref <branch>` sets the base. `--environment` only
+  takes self-hosted environments (`ccpool_...`).
+- Start without the laptop: a routine with an API trigger. `POST
+  https://api.anthropic.com/v1/claude_code/routines/<trig_id>/fire` with
+  `Authorization: Bearer <token>` and `anthropic-beta:
+  experimental-cc-routine-2026-04-01`, optional body `{"text": "..."}`. The
+  reply has the new session's id and URL. The token shows once. Research
+  preview. [Routines](https://code.claude.com/docs/en/routines.md).
+- Follow up: `claude -p "<msg>" --cloud <session id or URL>` queues one message
+  and exits. `--output-format json` returns `{ok, session_id, url}`. `--resume`
+  doesn't reach cloud sessions.
+- List sessions or read a transcript: no CLI or API. Only claude.ai/code, the
+  apps, `claude --teleport` (pulls the session into a local checkout), or the
+  Desktop app's own session tools.
+- Claude in Slack and the `@claude` GitHub Action don't start cloud sessions.
+- Remote Control sessions can only be driven from claude.ai and the Claude apps.
+
 ## Codex cloud
 
 Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
