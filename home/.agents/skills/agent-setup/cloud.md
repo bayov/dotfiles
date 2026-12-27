@@ -104,12 +104,19 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 
 ### Driving cloud sessions from a script
 
-Read 2026-12-27 from the docs, untested. Useful for an orchestrator that isn't
-Claude, like a dot.
+Read 2026-12-27 from the docs. The start rules were tested that day. Useful
+for an orchestrator that isn't Claude, like a dot.
 
 - Start: `claude --cloud "<task>"` makes a session on the current repo and
-  branch, so push first. `--ref <branch>` sets the base. `--environment` only
-  takes self-hosted environments (`ccpool_...`).
+  branch, so push first. It only works interactively: with `-p` it fails with
+  "--cloud cannot be combined with --print". There's no `--ref` flag in the CLI
+  help. `--environment` only takes self-hosted environments (`ccpool_...`).
+  - A jj repo has a detached HEAD, so the CLI offers to upload the local repo,
+    with uncommitted changes, instead of starting from GitHub. Say no.
+  - A clean git clone on a pushed branch starts from GitHub, but asks to trust
+    the folder the first time. The user answers that prompt.
+- Start from this Desktop app: its `start_session` tool with target cloud only
+  works while the app window is on screen.
 - Start without the laptop: a routine with an API trigger. `POST
   https://api.anthropic.com/v1/claude_code/routines/<trig_id>/fire` with
   `Authorization: Bearer <token>` and `anthropic-beta:
