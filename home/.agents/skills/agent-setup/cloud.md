@@ -111,11 +111,13 @@ for an orchestrator that isn't Claude, like a dot.
   branch, so push first. It only works interactively: with `-p` it fails with
   "--cloud cannot be combined with --print". There's no `--ref` flag in the CLI
   help. `--environment` only takes self-hosted environments (`ccpool_...`).
-  - A jj repo has a detached HEAD, so the CLI offers to upload the local repo,
-    with uncommitted changes, instead of starting from GitHub. Say no.
-  - A clean git clone on a pushed branch starts from GitHub, but asks to trust
-    the folder the first time, even under a trusted parent (see
-    [local.md](local.md)). The user answers that prompt.
+  - It starts from GitHub only when the Claude GitHub app is installed on the
+    repo. Otherwise it asks "Upload this repository to Anthropic?", which sends
+    the full history and uncommitted changes to tracked files. Say no. Seen
+    2026-12-30 with a repo the app can't be installed on, from a clean clone on
+    a pushed branch. A detached HEAD (jj) wasn't tested apart from this.
+  - A git clone also asks to trust the folder the first time, even under a
+    trusted parent (see [local.md](local.md)). The user answers that prompt.
 - Start from this Desktop app: its `start_session` tool with target cloud only
   works while the app window is on screen.
 - Start without the laptop: a routine with an API trigger. `POST
