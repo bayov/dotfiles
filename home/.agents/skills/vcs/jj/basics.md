@@ -16,6 +16,19 @@ echo "$OWNER/$REPO"
 
 `$OWNER`/`$REPO` in the workflow snippets are placeholders.
 
+## Drafts
+
+Open every PR as a draft. Codex reviews ready PRs again on most pushes, and
+those reviews are paid from our Codex credits. It skips drafts. CI runs on
+drafts too, so nothing else changes while we work.
+
+Mark a PR ready once CI is green on its head and we don't plan more changes to
+it or to the PRs below it in the stack, because restacking pushes it again. Do
+it right away when the user asks for a ready PR. Never turn a ready PR back into
+a draft on your own, because reviewers may already be on it.
+
+Mark it ready with `gh pr ready $PR`.
+
 ## Pushing
 
 Pushes must be fast-forward: never amend or rewrite an already-pushed commit —

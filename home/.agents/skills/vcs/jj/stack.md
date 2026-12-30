@@ -33,7 +33,7 @@ bookmarks, pushes, and rebases stay with jj ([basics.md](basics.md#pushing),
 ## 2. Create or extend a stack
 
 1. Push each bookmark with jj and create each PR against the bookmark below it
-   (`gh pr create --base {parent-bookmark}`, [new-pr.md](new-pr.md) §4), so the
+   (`gh pr create --draft --base {parent-bookmark}`, [new-pr.md](new-pr.md) §4), so the
    bases already chain bottom to top. GitHub rejects a link whose bases don't
    chain (each PR's base ref must equal the head ref of the PR below).
 2. Link the PRs, **bottom to top**, by PR number:
@@ -69,7 +69,7 @@ base may be any branch (not just trunk).
 ### Appending later
 
 A new PR on top of the current tip: create it with
-`gh pr create --base {current-tip-bookmark}`, then re-run `gh stack link` with
+`gh pr create --draft --base {current-tip-bookmark}`, then re-run `gh stack link` with
 the full chain (or just append: `gh stack link {current-tip-pr} {new-pr}`).
 
 REST equivalents, if the CLI misbehaves:

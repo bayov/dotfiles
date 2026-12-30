@@ -1,7 +1,8 @@
 # Codex reviews
 
 `chatgpt-codex-connector[bot]` auto-reviews on PR open, draft-ready, and **every
-push** (no manual trigger). Two verdict signals per commit:
+push** to a ready PR (no manual trigger). It skips
+[drafts](basics.md#drafts), so don't wait for it there. Two verdict signals per commit:
 
 - **PR-issue reaction** (`gh api repos/$OWNER/$REPO/issues/$PR/reactions`,
   `.user.login=="chatgpt-codex-connector[bot]"`): `eyes` 👀 = reviewing, wait;

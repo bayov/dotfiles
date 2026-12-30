@@ -50,8 +50,9 @@ bookmarked PR, which will make the new PR a **stacked PR**. Follow
    `eng-10333-move-unique-count-gauge-emission-to-a-cron`.
 4. `jj git push --bookmark {bookmark}`. On "Non-tracking remote bookmark
    exists", run `jj bookmark track {bookmark}@origin` and retry.
-5. `gh pr create --head {bookmark} --title "..." --body "..."` with title and
-   body per [Conventions](../SKILL.md#conventions).
+5. `gh pr create --draft --head {bookmark} --title "..." --body "..."` with title
+   and body per [Conventions](../SKILL.md#conventions). It opens as a
+   [draft](basics.md#drafts).
    - For a new stacked PR:
      - Use `gh pr create ... --base {base-bookmark}` to stack on the parent PR.
      - Register the chain with GitHub:
@@ -62,5 +63,5 @@ bookmarked PR, which will make the new PR a **stacked PR**. Follow
 
 ## 5. Output
 
-- The PR URL.
+- The PR URL, and that it's a draft.
 - Single sentence summary about the created/resolved Linear issue.

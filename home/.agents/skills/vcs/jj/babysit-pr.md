@@ -6,7 +6,7 @@ mergeable **and codex is clean**, then stop. This is the autonomous-watch
 wrapper around fix-pr; it adds no new mechanics, only the loop and its
 exit/pause rules.
 
-Codex re-reviews on **every push** ([Codex reviews](codex-reviews.md)), so each
+On a ready PR, Codex re-reviews on **every push** ([Codex reviews](codex-reviews.md)), so each
 cycle can draw a fresh review. The loop must catch those: ping-pong (fix → push
 → re-review → fix …) until codex reacts 👍, not just until the first review is
 handled.
@@ -18,10 +18,14 @@ Resolve repo and the PR number once via [fix-pr.md](fix-pr.md) §1–§2, then l
 Every cycle, always fetch the full unresolved-thread list
 ([fix-pr.md](fix-pr.md) §5, all authors) - the done check reads that list, never
 a separate codex-scoped query. Stop only when **all** hold: the PR is mergeable
-(`gh pr view $PR --json mergeable,mergeStateStatus,reviewDecision` →
+(`gh pr view $PR --json isDraft,mergeable,mergeStateStatus,reviewDecision` →
 `mergeStateStatus == "CLEAN"`), codex is not mid-review, and the §5 list has no
 unresolved **bot** thread ([Codex reviews](codex-reviews.md)).
 
+- A [draft](basics.md#drafts) is never done. GitHub won't merge it and Codex
+  won't review it. Get CI green and handle the comments first. Then mark it
+  ready when basics says so and keep looping. If the PRs below it still need
+  changes, report that and stop.
 - Codex mid-review (👀, or latest review on an older commit) → **not done**;
   wait and re-poll, like CI in flight. Never declare done off a stale reaction.
 - Any unresolved **bot** thread in the §5 list → actionable; continue. A

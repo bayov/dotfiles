@@ -52,11 +52,12 @@ Check the parent with
    [commit description](../SKILL.md#commit-description). Reword missing
    descriptions only on unpublished commits.
 4. `git push -u origin "$BRANCH"`. Stop on rejection.
-5. Follow [Conventions](../SKILL.md#conventions) and create the PR.
+5. Follow [Conventions](../SKILL.md#conventions) and create the PR as a
+   [draft](basics.md#drafts).
 
    ```bash
    gh api repos/$OWNER/$REPO/pulls -f title="$TITLE" -f head="$BRANCH" \
-     -f base="$BASE" -f body="$BODY" --jq .html_url
+     -f base="$BASE" -f body="$BODY" -F draft=true --jq .html_url
    ```
 
    For a stack, [link and verify](stack.md#2-create-or-extend-a-stack) or
@@ -64,5 +65,5 @@ Check the parent with
 
 ## 5. Output
 
-- The PR URL.
+- The PR URL, and that it's a draft.
 - One sentence about the created or resolved Linear issue.

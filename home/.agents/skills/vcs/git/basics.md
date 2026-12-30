@@ -1,8 +1,9 @@
 # Basics (Git)
 
 Use GitHub REST through `gh api` throughout, because Claude cloud blocks
-GraphQL. The one exception is
-[resolving bot threads](codex-reviews.md#closing-a-codex-comment).
+GraphQL. The exceptions are
+[resolving bot threads](codex-reviews.md#closing-a-codex-comment) and
+[marking a PR ready](#drafts).
 
 ## Repo owner and name
 
@@ -32,6 +33,31 @@ diverged. Always commit new edits on top.
 Use `git push origin "$BRANCH"`. Stop on rejection. Only rebase, sync and
 explicit rewrites may use `--force-with-lease`. First verify each fetched tip
 is an ancestor of its local branch. Don't refresh leases mid-rewrite.
+
+## Drafts
+
+Open every PR as a draft. Codex reviews ready PRs again on most pushes, and
+those reviews are paid from our Codex credits. It skips drafts. CI runs on
+drafts too, so nothing else changes while we work.
+
+Mark a PR ready once CI is green on its head and we don't plan more changes to
+it or to the PRs below it in the stack, because restacking pushes it again. Do
+it right away when the user asks for a ready PR. Never turn a ready PR back into
+a draft on your own, because reviewers may already be on it.
+
+REST can't mark a PR ready:
+
+```bash
+if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
+  # Claude cloud blocks GraphQL. Its GitHub proxy has this route instead.
+  gh api -X POST repos/$OWNER/$REPO/pulls/$PR/ccr/ready_for_review
+else
+  gh api graphql -f id="$(gh api repos/$OWNER/$REPO/pulls/$PR --jq .node_id)" -f query='
+    mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){
+      pullRequest{isDraft}}}'
+fi
+gh api repos/$OWNER/$REPO/pulls/$PR --jq .draft # must print false
+```
 
 ## Inspect
 

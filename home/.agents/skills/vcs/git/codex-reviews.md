@@ -1,6 +1,8 @@
 # Codex reviews
 
-`chatgpt-codex-connector[bot]` reviews on open and every push.
+`chatgpt-codex-connector[bot]` reviews a ready PR when it opens, when it leaves
+draft, and on most pushes. It skips [drafts](basics.md#drafts), so don't wait
+for it there.
 Read two signals for the current commit.
 
 - The bot's PR issue reaction is 👀 (`eyes`) while reviewing and 👍 (`+1`)

@@ -154,9 +154,9 @@ def _vcs_commands(text: str) -> Iterator[int]:
             yield number
 
 
-# Resolving a review thread needs GraphQL. The file uses another route on Claude
-# cloud, where GraphQL is blocked.
-_GRAPHQL_ALLOWED = {Path("vcs/git/codex-reviews.md")}
+# Resolving a review thread and marking a PR ready need GraphQL. These files use
+# another route on Claude cloud, where GraphQL is blocked.
+_GRAPHQL_ALLOWED = {Path("vcs/git/basics.md"), Path("vcs/git/codex-reviews.md")}
 
 
 def _lint_commands(checks: _Checks, relative: Path, text: str) -> None:

@@ -194,6 +194,9 @@ report. Never hold up replies for it.
 
 ### Codex re-review gate (ping-pong)
 
+Skip this while the PR is a [draft](basics.md#drafts), because Codex doesn't
+review drafts.
+
 The push re-triggers codex. Before reporting, settle codex on the pushed HEAD
 ([Codex reviews](codex-reviews.md)): wait out 👀; 👍 → done. **New** findings →
 add to `action_items.md` and loop back through §6 (fix → push → re-review),

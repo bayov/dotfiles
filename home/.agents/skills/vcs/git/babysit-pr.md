@@ -2,7 +2,8 @@
 
 Loop [fix-pr.md](fix-pr.md) on one PR until it is mergeable and
 [Codex](codex-reviews.md) is clean. Resolve the repo and PR once per
-fix-pr §§1-2. Every push starts a new review, including rebases.
+fix-pr §§1-2. On a ready PR every push can start a new review, including
+rebases.
 
 ## Done condition
 
@@ -10,7 +11,7 @@ Every cycle, read the current head and merge state.
 
 ```bash
 gh api repos/$OWNER/$REPO/pulls/$PR \
-  --jq '{state, merged, sha: .head.sha, mergeable, mergeable_state}'
+  --jq '{state, merged, draft, sha: .head.sha, mergeable, mergeable_state}'
 ```
 
 Fetch both CI sources, all threads and reviews per
@@ -18,7 +19,11 @@ Fetch both CI sources, all threads and reviews per
 against that same SHA. Never filter the thread list by author before
 checking it. Confirm the SHA hasn't changed before stopping.
 
-- Done when `mergeable == true`, `mergeable_state == "clean"`, CI is green,
+- A [draft](basics.md#drafts) is never done. GitHub won't merge it and Codex
+  won't review it. Get CI green and handle the comments first. Then mark it
+  ready when basics says so and keep looping. If the PRs below it still need
+  changes, report that and stop.
+- Done when `draft == false`, `mergeable == true`, `mergeable_state == "clean"`, CI is green,
   Codex finished on this head and no bot thread is open.
 - 👀 or only an old verdict means wait. A `COMMENTED` review on HEAD
   can contain new findings. Read them before deciding.
@@ -41,7 +46,7 @@ checking it. Confirm the SHA hasn't changed before stopping.
 3. Wait for the next signal.
    - Poll checks and statuses at intervals. Act on the first failure
      immediately. Don't wait for unrelated jobs to finish.
-   - Poll Codex until settled. After a long idle with no fresh reaction
+   - On a ready PR, poll Codex until settled. After a long idle with no fresh reaction
      or review after a push, nudge once with
      `gh api repos/$OWNER/$REPO/issues/$PR/comments -f body='@codex review'`.
    - If waiting for humans, poll comments and mergeability at intervals.

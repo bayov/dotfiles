@@ -7,7 +7,7 @@ and wait for re-review after every push.
 ## 1. Resolve repo
 
 Set `OWNER` and `REPO` per [Repo owner and name](basics.md#repo-owner-and-name).
-Use GitHub REST, except for [resolving bot threads](codex-reviews.md#closing-a-codex-comment).
+Use GitHub REST, with the exceptions in [basics](basics.md).
 
 ## 2. Determine PR number
 
@@ -160,7 +160,9 @@ Proceed on your own only for small, obvious local fixes.
 
 ### Codex re-review gate (ping-pong)
 
-Every push restarts review. Wait for [Codex](codex-reviews.md) on the new
+Skip this while the PR is a [draft](basics.md#drafts), because Codex doesn't
+review drafts. On a ready PR every push can restart review, so push fixes
+together. Wait for [Codex](codex-reviews.md) on the new
 SHA. Add new findings to the checklist and repeat §6 until clean or a user
 decision is needed. In [babysit-pr.md](babysit-pr.md) the outer loop drives
 this check.
