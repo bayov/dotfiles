@@ -1,4 +1,0 @@
-# Hard tasks and risky reviews: `codex -p deep`. Layered on top of config.toml.
-
-model = "gpt-6.3-astra"
-model_reasoning_effort = "high"

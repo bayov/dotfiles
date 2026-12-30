@@ -42,7 +42,7 @@ Read 2026-12-21.
   Codex can't include a file. Check with `codex debug prompt-input`.
 - `--add-dir` only makes a folder writable. Its `AGENTS.md` doesn't load
   (tested 2026-12-26), and there's no switch for it. We keep it that way.
-- Model: `gpt-6.3-astra`, at `medium` by default and `high` with `-p deep`. `-p <name>`
+- Model: `gpt-6.3-astra` at `high`. `-p <name>`
   layers `~/.codex/<name>.config.toml` on top of `config.toml`. An old CLI only offers older models and rejects newer ones with "model_not_in_accessible_catalog", so update it first (`npm i -g @openai/codex`). 0.154 lacked 6.3, and 0.180 has it (2026-12-23).
   Test a model with a one-line `codex exec` before using it.
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir

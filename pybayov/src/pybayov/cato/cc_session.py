@@ -44,7 +44,7 @@ TRANSCRIPTS = Path.home() / ".claude" / "projects"
 TIERS = {
     "search": ("haiku", "low"),
     "light": ("sonnet", "medium"),
-    "default": ("opus", "medium"),
+    "default": ("opus", "high"),
     "hard": ("fable", "high"),
 }
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")

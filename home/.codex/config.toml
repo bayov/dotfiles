@@ -1,8 +1,7 @@
 # Managed by dotfiles. Runtime state, auth, history, logs, and caches are not tracked.
 
-# Everyday model. For hard tasks run `codex -p deep` (deep.config.toml).
 model = "gpt-6.3-astra"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "high"
 
 # Local-only instructions, added after ~/.codex/AGENTS.md (the shared ones).
 # A copy of config/AGENTS.local.md, because Codex can't include a file.
@@ -35,10 +34,9 @@ pipes or redirects.
 When you start a subagent or hand off a task, pick the cheapest model that fits:
 
 - Search: Claude Haiku. Routine edits and notes: Claude Sonnet.
-- A well-defined coding task: Codex Astra at medium effort, the `codex exec`
+- A well-defined coding task: Codex Astra at high effort, the `codex exec`
   default.
-- Hard or risky work: Codex Astra at high effort (`codex exec -p deep`) or
-  Claude Fable.
+- Hard or risky work: Codex Astra or Claude Fable.
 - Anything else: Claude Opus.
 
 Don't switch models inside a session. It pays for the whole conversation again.
