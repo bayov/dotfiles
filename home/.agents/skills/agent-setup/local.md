@@ -20,6 +20,13 @@ Read 2026-12-21.
   trusted" in an untrusted clone. Only the user grants trust.
 - Plugins: `enabledPlugins` in `settings.cato.json`. IT-managed plugins come
   from `/Library/Application Support/ClaudeCode/`.
+- Effort: `modelSettings.<model>.effortLevel` in user settings. The top-level
+  `effortLevel` is ignored there for the 5.5 models and newer (read 2026-12-30).
+- `~/.claude/agents/explore.md` replaces the built-in Explore agent, to run
+  searches on Haiku (tested 2026-12-30).
+- A skill with `context: fork` runs as a subagent on its own `model`. It can't
+  see the conversation or ask questions, so only use it for skills that report
+  back. `background: false` makes the session wait for the answer.
 - MCP servers: `claude mcp add|remove <name> -s user|local|project`. Local and
   user scope live in `~/.claude.json`, project scope in the repo's `.mcp.json`.
 - claude.ai plugins and connectors sync from the account into
@@ -35,7 +42,8 @@ Read 2026-12-21.
   Codex can't include a file. Check with `codex debug prompt-input`.
 - `--add-dir` only makes a folder writable. Its `AGENTS.md` doesn't load
   (tested 2026-12-26), and there's no switch for it. We keep it that way.
-- Model `gpt-6.3-astra`. An old CLI only offers older models and rejects newer ones with "model_not_in_accessible_catalog", so update it first (`npm i -g @openai/codex`). 0.154 lacked 6.3, and 0.180 has it (2026-12-23).
+- Models: `gpt-6.2-sol` by default, `gpt-6.3-astra` with `-p deep`. `-p <name>`
+  layers `~/.codex/<name>.config.toml` on top of `config.toml`. An old CLI only offers older models and rejects newer ones with "model_not_in_accessible_catalog", so update it first (`npm i -g @openai/codex`). 0.154 lacked 6.3, and 0.180 has it (2026-12-23).
   Test a model with a one-line `codex exec` before using it.
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` reads `CLAUDE.md` when a dir
   has no `AGENTS.md`.
@@ -49,6 +57,9 @@ Read 2026-12-21.
 - Cheaper subagents: `agents.default_subagent_model` and
   `agents.default_subagent_reasoning_effort`. Custom agents go in
   `~/.codex/agents/*.toml`.
+- `--strict-config` rejects unknown setting names, so use it to check an edit.
+- `codex exec "<prompt>"` from a script waits on stdin forever unless you add
+  `</dev/null`.
 - Headless: `codex exec -m <model> -s workspace-write -C <dir> -c model_reasoning_effort=<level> -o <file> - < prompt.md`.
 - The `ultrafast_mode` startup warning is harmless.
 

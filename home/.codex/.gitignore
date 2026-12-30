@@ -4,6 +4,7 @@
 !.link.toml
 !AGENTS.md
 !config.toml
+!deep.config.toml
 !hooks.json
 !rules/
 !rules/cc-session.rules

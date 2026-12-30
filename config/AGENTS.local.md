@@ -19,3 +19,15 @@ When the task's PRs are merged or closed, run the `done` skill.
 To hand a task to a Claude session from another agent, use `cc-session` (see
 `cc-session --help`), not `claude` directly. Run it as a plain command, with no
 pipes or redirects.
+
+## Which model
+
+When you start a subagent or hand off a task, pick the cheapest model that fits:
+
+- Search: Claude Haiku. Routine edits and notes: Claude Sonnet.
+- A well-defined coding task: Codex Sol at high effort, the `codex exec`
+  default.
+- Hard or risky work: Codex Astra (`codex exec -p deep`) or Claude Fable.
+- Anything else: Claude Opus.
+
+Don't switch models inside a session. It pays for the whole conversation again.
