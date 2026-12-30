@@ -14,6 +14,26 @@
     ]
   },
   "model": "opus",
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Linear"
+    },
+    {
+      "serverName": "claude.ai Datadog"
+    },
+    {
+      "serverName": "claude.ai Datadoghq  US MCP"
+    },
+    {
+      "serverName": "claude.ai Excalidraw"
+    },
+    {
+      "serverName": "claude.ai AWS MCP"
+    },
+    {
+      "serverName": "claude.ai Microsoft Learn"
+    }
+  ],
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -133,24 +153,5 @@
       "routine under /Users/hagai.akibayov/notes/ prefix"
     ]
   },
-  "deniedMcpServers": [
-    {
-      "serverName": "claude.ai Linear"
-    },
-    {
-      "serverName": "claude.ai Datadog"
-    },
-    {
-      "serverName": "claude.ai Datadoghq  US MCP"
-    },
-    {
-      "serverName": "claude.ai Excalidraw"
-    },
-    {
-      "serverName": "claude.ai AWS MCP"
-    },
-    {
-      "serverName": "claude.ai Microsoft Learn"
-    }
-  ]
+  "agentPushNotifEnabled": true
 }
