@@ -104,13 +104,15 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 
 ### Driving cloud sessions from a script
 
-Read 2026-12-27 from the docs. The start rules were tested that day. Useful
-for an orchestrator that isn't Claude, like a dot.
+Read 2026-12-27 from the docs. Start, follow-up and reading back were tested
+2026-12-30 on haka. Useful for an orchestrator that isn't Claude, like a dot.
 
 - Start: `claude --cloud "<task>"` makes a session on the current repo and
-  branch, so push first. It only works interactively: with `-p` it fails with
-  "--cloud cannot be combined with --print". There's no `--ref` flag in the CLI
-  help. `--environment` only takes self-hosted environments (`ccpool_...`).
+  branch, so check out a pushed branch first. It prints the session id and URL
+  after about 4 seconds. It needs a terminal: with `-p` it fails with "--cloud
+  cannot be combined with --print". A script can give it a pseudo-terminal
+  (Python `pty`). `--environment` only takes self-hosted environments
+  (`ccpool_...`).
   - It starts from GitHub only when the Claude GitHub app is installed on the
     repo. Otherwise it asks "Upload this repository to Anthropic?", which sends
     the full history and uncommitted changes to tracked files. Say no. Seen
@@ -127,7 +129,8 @@ for an orchestrator that isn't Claude, like a dot.
   reply has the new session's id and URL. The token shows once. Research
   preview. [Routines](https://code.claude.com/docs/en/routines.md).
 - Follow up: `claude -p "<msg>" --cloud <session id or URL>` queues one message
-  and exits. `--output-format json` returns `{ok, session_id, url}`. `--resume`
+  and exits. `--output-format json` returns `{ok, session_id, url}`. That says
+  the message was queued, not what Claude answered. `--resume`
   doesn't reach cloud sessions.
 - List sessions or read a transcript: no CLI or API. Only claude.ai/code, the
   apps, `claude --teleport` (pulls the session into a local checkout), or the
