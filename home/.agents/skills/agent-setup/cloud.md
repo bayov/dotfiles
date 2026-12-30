@@ -79,8 +79,15 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 - **GitHub:** through a proxy, for the repos attached to the session.
   Cloning an unattached repo (even public) may fail, so attach it if
   `git clone` is refused. `gh` is preinstalled and needs no login.
-- **No GitHub GraphQL:** `gh pr` and `gh issue` return 403. The `vcs` git skill
-  uses REST only.
+- **No GitHub GraphQL:** `gh pr` and `gh issue` return 403, so the `vcs` git
+  skill uses REST. The 403 text lists routes that Claude's GitHub proxy adds
+  for what REST can't do. They only exist in Claude cloud, all under
+  `repos/{owner}/{repo}/pulls/{n}/ccr/`:
+  - `GET review_threads`, `POST comments/{comment_id}/resolve` and
+    `/unresolve`. Tested 2026-12-30. They take the numeric comment ID, not the
+    GraphQL thread ID.
+  - `PUT` or `DELETE auto_merge`, `POST ready_for_review` and
+    `POST convert_to_draft`. **Unverified**.
 - **Setup script:** runs as root on Ubuntu 24.04, once. The result is cached for
   about 2 days, and only when the script takes under about 5 minutes.
 - **Network secrets:** add a secret with its allowed hosts and header (for

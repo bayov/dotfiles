@@ -1,6 +1,8 @@
 # Basics (Git)
 
-Use GitHub REST through `gh api` throughout.
+Use GitHub REST through `gh api` throughout, because Claude cloud blocks
+GraphQL. The one exception is
+[resolving bot threads](codex-reviews.md#closing-a-codex-comment).
 
 ## Repo owner and name
 

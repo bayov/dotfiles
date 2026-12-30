@@ -7,7 +7,7 @@ and wait for re-review after every push.
 ## 1. Resolve repo
 
 Set `OWNER` and `REPO` per [Repo owner and name](basics.md#repo-owner-and-name).
-Use GitHub REST, except for resolving bot threads, which only GraphQL can do.
+Use GitHub REST, except for [resolving bot threads](codex-reviews.md#closing-a-codex-comment).
 
 ## 2. Determine PR number
 

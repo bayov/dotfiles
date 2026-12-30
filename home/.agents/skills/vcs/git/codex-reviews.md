@@ -53,15 +53,20 @@ Check for new comments before posting. Don't repeat an existing response.
 gh api repos/$OWNER/$REPO/pulls/comments/$ID/reactions -f content='+1'
 # Fixed or dismissed
 gh api repos/$OWNER/$REPO/pulls/$PR/comments/$ID/replies -f body="$REPLY"
-# Fixed or dismissed: find the thread, then resolve it
-THREAD=$(gh api graphql --paginate -f owner="$OWNER" -f repo="$REPO" -F pr="$PR" -f query='
-  query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){
-    repository(owner:$owner,name:$repo){pullRequest(number:$pr){
-      reviewThreads(first:100,after:$endCursor){
-        pageInfo{hasNextPage endCursor}
-        nodes{id isResolved comments(first:1){nodes{databaseId}}}}}}}' \
-  --jq ".data.repository.pullRequest.reviewThreads.nodes[]
-        | select(.comments.nodes[0].databaseId == $ID) | .id")
-gh api graphql -f t="$THREAD" -f query='
-  mutation($t:ID!){resolveReviewThread(input:{threadId:$t}){thread{isResolved}}}'
+# Fixed or dismissed: resolve the thread
+if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
+  # Claude cloud blocks GraphQL. Its GitHub proxy has this route instead.
+  gh api -X POST repos/$OWNER/$REPO/pulls/$PR/ccr/comments/$ID/resolve
+else
+  THREAD=$(gh api graphql --paginate -f owner="$OWNER" -f repo="$REPO" -F pr="$PR" -f query='
+    query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){
+      repository(owner:$owner,name:$repo){pullRequest(number:$pr){
+        reviewThreads(first:100,after:$endCursor){
+          pageInfo{hasNextPage endCursor}
+          nodes{id isResolved comments(first:1){nodes{databaseId}}}}}}}' \
+    --jq ".data.repository.pullRequest.reviewThreads.nodes[]
+          | select(.comments.nodes[0].databaseId == $ID) | .id")
+  gh api graphql -f t="$THREAD" -f query='
+    mutation($t:ID!){resolveReviewThread(input:{threadId:$t}){thread{isResolved}}}'
+fi
 ```

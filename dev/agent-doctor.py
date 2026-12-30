@@ -154,10 +154,16 @@ def _vcs_commands(text: str) -> Iterator[int]:
             yield number
 
 
+# Resolving a review thread needs GraphQL. The file uses another route on Claude
+# cloud, where GraphQL is blocked.
+_GRAPHQL_ALLOWED = {Path("vcs/git/codex-reviews.md")}
+
+
 def _lint_commands(checks: _Checks, relative: Path, text: str) -> None:
     if relative.is_relative_to("vcs/git"):
         for number, line in enumerate(text.splitlines(), 1):
-            if match := re.search(r"\bgh\s+(?:pr|issue)\s|graphql", line):
+            match = re.search(r"\bgh\s+(?:pr|issue)\s|graphql", line)
+            if match and (match[0] != "graphql" or relative not in _GRAPHQL_ALLOWED):
                 checks.add(
                     "error",
                     f"{relative}:{number} · {match[0].strip()}"
