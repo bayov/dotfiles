@@ -116,8 +116,9 @@ it.
 
 ### Jira
 
-Jira has no CLI here (checked 2026-12-30), so it goes through the claude.ai
-Atlassian connector.
+Jira has no CLI here (checked 2026-12-30). Claude reads it through the claude.ai
+Atlassian connector, and Codex through the Atlassian app in ChatGPT
+(chatgpt.com/plugins). Each login covers local and cloud.
 
 - `acli` says it will be deprecated in favour of `twg` (Teamwork Graph CLI).
 - `twg` reads `TWG_USER`, `TWG_TOKEN` and `TWG_SITE`. `TWG_SITE` must be the
@@ -130,8 +131,8 @@ Tested 2026-12-30, reading only:
 |---|---|
 | Claude local | works, tools `mcp__claude_ai_Atlassian_MCP__*` |
 | Claude cloud | works, tools `mcp__Atlassian_MCP__*` |
-| Codex local | no Atlassian tools. The "Atlassian" plugin is in the catalog but not connected |
-| Codex cloud | not tested, needs Atlassian connected in ChatGPT |
+| Codex local | works, tools `mcp__codex_apps__atlassian_*`, no local plugin needed |
+| Codex cloud | works, same tools as local |
 
 ## Per agent
 

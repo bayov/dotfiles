@@ -157,7 +157,8 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   - HTTP secrets: the proxy swaps a placeholder for the real value.
 - GitHub: Codex sets `GH_TOKEN` for the managed account. `gh` REST, GraphQL
   (`gh pr list`) and `git push` all work, unlike Claude cloud (2026-12-23).
-- Connectors and MCP there are **unverified**.
+- Apps connected in ChatGPT reach cloud chats as `mcp__codex_apps__*`. Slack and
+  Atlassian work (2026-12-30). Other MCP servers there are **unverified**.
 - Environment `haka` (2026-12-23): the 4 haka repos, unrestricted network,
   HTTP secret `DD_ACCESS_TOKEN` (the Datadog PAT, domain `api.datadoghq.com`)
   and env `DD_SITE`. The program gets a placeholder in the env var with the

@@ -109,9 +109,9 @@ plugins = [
 # Datadog goes through `pup`. Remove the Datadog MCP from config.toml.
 mcp_servers = []
 hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py codex"] }
-# Jira: Codex has no Atlassian tools yet (tested 2026-12-30). Its catalog offers
-# an official "Atlassian" plugin, but it still has to be installed and logged in.
-jira = "pending"
+# Jira: the ChatGPT account's Atlassian app, as mcp__codex_apps__atlassian_*. One
+# ChatGPT login covers local and cloud, so no local plugin is needed.
+jira = "app"
 
 [agents.cursor-local]
 product = "cursor"
@@ -177,9 +177,8 @@ datadog = "http-secret"
 linear = "http-secret"
 # Slack: the account's Slack app reaches cloud chats as mcp__codex_apps__slack_*.
 slack = "app"
-# Jira: not tested. Atlassian has to be connected in ChatGPT first, see
-# codex-local.
-jira = "pending"
+# Jira: the same ChatGPT Atlassian app and login as codex-local.
+jira = "app"
 
 # ---------------------------------------------------------------------------
 # Proactive agents (configured in their apps, nothing to link)
