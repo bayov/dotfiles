@@ -25,9 +25,10 @@ pipes or redirects.
 When you start a subagent or hand off a task, pick the cheapest model that fits:
 
 - Search: Claude Haiku. Routine edits and notes: Claude Sonnet.
-- A well-defined coding task: Codex Sol at high effort, the `codex exec`
+- A well-defined coding task: Codex Astra at medium effort, the `codex exec`
   default.
-- Hard or risky work: Codex Astra (`codex exec -p deep`) or Claude Fable.
+- Hard or risky work: Codex Astra at high effort (`codex exec -p deep`) or
+  Claude Fable.
 - Anything else: Claude Opus.
 
 Don't switch models inside a session. It pays for the whole conversation again.
