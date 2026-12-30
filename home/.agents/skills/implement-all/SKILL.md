@@ -120,7 +120,7 @@ subagent surfaces its plan back to you. Relay it to the user and pass their
 answer back via `SendMessage`. Don't approve plans on the user's behalf.
 
 If the subagent **kicks back** (blocker incomplete, design contradiction,
-glossary gap, wrong-shaped task - see the implement skill's _Stop and kick back
+wrong-shaped task - see the implement skill's _Stop and kick back
 when_) → set the row `blocked({reason})`, **stop the whole flow**, surface, and
 let the user decide. Don't auto-fix or skip ahead.
 

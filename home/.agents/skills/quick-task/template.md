@@ -1,6 +1,5 @@
 A concise description of this change. Describe the end-to-end user-visible
-behavior, not layer-by-layer implementation. Use `$GLOSSARY_DIR/GLOSSARY.md`
-terms verbatim.
+behavior, not layer-by-layer implementation.
 
 ## References
 
@@ -10,7 +9,6 @@ names, or modules — whatever a reader needs to orient.
 Example:
 
 - `src/auth/session.ts` — `createSession`, `revokeSession`
-- `$GLOSSARY_DIR/GLOSSARY.md` — **Session**
 
 > Omit if the change is genuinely self-contained and a reader can find
 > everything from the description alone.
@@ -20,11 +18,9 @@ Example:
 - [ ] Criterion 1
 - [ ] Criterion 2
 - [ ] Criterion 3
-- [ ] Glossary / docs owned by this task are updated (list each: e.g.
-      `$GLOSSARY_DIR/GLOSSARY.md` term **X**, README example).
+- [ ] Docs owned by this task are updated (list each: e.g. README example).
 
-> Drop the docs criterion if the task introduces no domain terms and touches no
-> doc surface.
+> Drop the docs criterion if the task touches no doc surface.
 
 ## Testing notes
 

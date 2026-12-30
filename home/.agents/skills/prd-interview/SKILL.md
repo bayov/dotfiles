@@ -42,15 +42,6 @@ If the user starts diving into implementation, gently steer back: "That sounds
 like a design decision — let's park it for the design doc and stay on what the
 user sees."
 
-## Ubiquitous Language
-
-The project's ubiquitous language is defined in `GLOSSARY.md` files under
-`$GLOSSARY_DIR` (env var; defaults to the project root if unset). As part of the
-session, build a precise, shared vocabulary for the domain.
-
-Don't couple glossary entries to implementation details. Only include terms that
-are meaningful to domain experts.
-
 ## During the session
 
 ### Discuss concrete scenarios
@@ -65,12 +56,6 @@ When the user states how something works, check whether the code agrees. If you
 find a contradiction, surface it: "Your code cancels entire Orders, but you just
 said partial cancellation is possible — which is right?"
 
-### Challenge against the glossary
-
-When the user uses a term that conflicts with the existing language in
-`$GLOSSARY_DIR/GLOSSARY.md`, call it out immediately. "GLOSSARY.md defines
-'cancellation' as X, but you seem to mean Y — which is it?"
-
 ### Sharpen fuzzy language
 
 When the user uses vague or overloaded terms, propose a precise canonical term.
@@ -84,18 +69,15 @@ be measured, ask how the team will know the feature is working.
 
 ## Persistence
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 `$PLAN_DIR/{slug}/prd_interview.md` is the session's source of truth —
-questions, answers, proposed glossary changes — so the session can be paused,
+questions and answers — so the session can be paused,
 resumed, and reviewed. Pick a short kebab-case `{slug}` that names the change
 being planned.
 
-**Persist after every event.** Update `prd_interview.md` immediately after:
-
-- each user answer
-- each proposed glossary change
+**Persist after every event.** Update `prd_interview.md` immediately after
+each user answer.
 
 Write to `prd_interview.md` before asking the next question.
 
@@ -115,20 +97,4 @@ Additional question details (if needed).
 **Answer:**
 
 Answer details, including any follow-up questions that arose.
-
-## Proposed glossary changes
-
-### New term: **Term**
-
-A concise definition of the new term.
-
-### Updated term: **Term**
-
-The proposed change to the existing definition.
-
-### Removed term: **Term**
-
-Reason for removing the term.
 ```
-
-Only include the sections that apply.

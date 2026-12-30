@@ -8,12 +8,10 @@ effort: medium
 ---
 
 Verify that a whole plan landed: every PRD story advanced, every design
-component touched, every glossary term shipped, every task complete. Doc-vs-doc
-check; does **not** re-verify per-task code (trust `verify-task` for that).
+component touched, every task complete. Doc-vs-doc check; does **not** re-verify
+per-task code (trust `verify-task` for that).
 
 > **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
-
-> **Glossary root:** `$GLOSSARY_DIR` env var (defaults to the project root).
 
 ## Input
 
@@ -21,7 +19,6 @@ The plan slug is the first argument. Read everything under `$PLAN_DIR/{slug}/`:
 
 - Whichever of `prd.md`, `design.md`, `plan.md` exist.
 - Every file under `$PLAN_DIR/{slug}/tasks/`.
-- `$GLOSSARY_DIR/GLOSSARY.md` and any relevant sub-glossaries.
 
 ## Checks
 
@@ -44,18 +41,6 @@ The plan slug is the first argument. Read everything under `$PLAN_DIR/{slug}/`:
   criteria**).
 - A component with new behavior promised in the design but not in any task →
   gap.
-
-### Glossary Changes
-
-- Every entry in any **Glossary Changes** section of `prd.md` / `design.md` /
-  `plan.md` is owned by exactly one task (referenced in that task's References
-  or acceptance criteria).
-- Each such entry has a corresponding definition present in
-  `$GLOSSARY_DIR/GLOSSARY.md` (or sub-glossary).
-- Entries with no owning task → gap (kick back to `decompose`).
-- Entries with an owning task but no glossary definition → gap (kick back to
-  `update-glossary`).
-- Entries owned by more than one task → gap (overlap; kick back to `decompose`).
 
 ### Dependency graph
 
@@ -97,9 +82,6 @@ Kick-back mappings:
 | Story uncovered by any task             | `decompose` (add a slice)             |
 | Story silently out-of-scope             | `prd-interview` (make it explicit)    |
 | Design component uncovered              | `decompose` (or `design-interview`)   |
-| Glossary entry with no owning task      | `decompose`                           |
-| Glossary entry owned but undefined      | `update-glossary`                     |
-| Glossary entry owned by >1 task         | `decompose` (resolve overlap)         |
 | Dependency cycle or dangling blocker    | `decompose` (fix graph)               |
 | Dependent `[x]` with incomplete blocker | Inconsistency; re-check task states   |
 | Dangling reference in a task            | Edit the task in place or `decompose` |
@@ -107,6 +89,6 @@ Kick-back mappings:
 ## IMPORTANT: AVOID
 
 - Do not re-run `verify-task`. This skill trusts ticked ACs at face value.
-- Do not edit task files, the plan, or the glossary. Report only.
+- Do not edit task files or the plan. Report only.
 - Do not skip gaps because the plan is "mostly done." Coverage gaps left open
   become silent debt.

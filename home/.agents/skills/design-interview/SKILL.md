@@ -22,13 +22,10 @@ instead.
 
 Before starting, read:
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 - `$PLAN_DIR/{slug}/prd.md` — the PRD. Treat the **what / who / why** as
   settled; this session is about **how**.
-- `$GLOSSARY_DIR/GLOSSARY.md` (and relevant sub-glossaries under
-  `$GLOSSARY_DIR`) — use these terms verbatim.
 
 If the PRD is missing, contested, or contradicts what the user is now saying,
 stop and send the user back to `prd-interview` — don't relitigate product
@@ -49,14 +46,6 @@ Out of scope:
 If the user starts relitigating product scope, gently steer back: "That sounds
 like a PRD question — let's keep the PRD as the contract and stay on how we
 build it."
-
-## Ubiquitous Language
-
-The project's ubiquitous language is defined in `GLOSSARY.md` files under
-`$GLOSSARY_DIR`. The design may introduce **technical** terms (component names,
-internal concepts) that don't belong in the domain glossary — keep those in the
-design doc itself. Only propose glossary changes for terms meaningful to domain
-experts.
 
 ## During the session
 
@@ -133,13 +122,11 @@ inventing an answer.
 ## Persistence
 
 `$PLAN_DIR/{slug}/design_interview.md` is the session's source of truth —
-questions, answers, proposed glossary changes — so the session can be paused,
+questions and answers — so the session can be paused,
 resumed, and reviewed. Use the same `{slug}` as the PRD.
 
-**Persist after every event.** Update `design_interview.md` immediately after:
-
-- each user answer
-- each proposed glossary change
+**Persist after every event.** Update `design_interview.md` immediately after
+each user answer.
 
 Write to `design_interview.md` before asking the next question.
 
@@ -159,20 +146,4 @@ Additional question details (if needed).
 **Answer:**
 
 Answer details, including any follow-up questions that arose.
-
-## Proposed glossary changes
-
-### New term: **Term**
-
-A concise definition of the new term.
-
-### Updated term: **Term**
-
-The proposed change to the existing definition.
-
-### Removed term: **Term**
-
-Reason for removing the term.
 ```
-
-Only include the sections that apply.

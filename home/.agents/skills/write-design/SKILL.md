@@ -8,8 +8,7 @@ effort: medium
 
 Produce a design doc: `$PLAN_DIR/{slug}/design.md`.
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 A design doc describes **how** the change will be built — at a level engineers
 can review and implement against. It assumes the PRD has settled the **what /
@@ -24,12 +23,8 @@ Before writing, read whichever of these exist:
 
 - `$PLAN_DIR/{slug}/prd.md` — the product contract. Treat it as authoritative;
   do not relitigate scope or success criteria here.
-- `$PLAN_DIR/{slug}/design_interview.md` — the design alignment session's Q&A
-  and proposed glossary changes. Treat answers as authoritative; do not
-  relitigate them.
-- `$GLOSSARY_DIR/GLOSSARY.md` (and relevant sub-glossaries under
-  `$GLOSSARY_DIR`) — the project's existing ubiquitous language. Use these terms
-  verbatim in the design doc.
+- `$PLAN_DIR/{slug}/design_interview.md` — the design alignment session's Q&A.
+  Treat answers as authoritative; do not relitigate them.
 
 ## Steps
 
@@ -41,9 +36,9 @@ Before writing, read whichever of these exist:
 2. Copy [template.md](./template.md) to `$PLAN_DIR/{slug}/design.md` and fill
    out each section.
 
-3. Report any decision-relevant information from the inputs (interview Q&A, PRD,
-   glossary) that was omitted to meet the word limit, so the user can decide
-   whether to expand the doc or capture it elsewhere.
+3. Report any decision-relevant information from the inputs (interview Q&A, PRD)
+   that was omitted to meet the word limit, so the user can decide whether to
+   expand the doc or capture it elsewhere.
 
 ## Principles
 

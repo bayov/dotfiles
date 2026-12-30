@@ -9,8 +9,7 @@ effort: high
 Break an approved design into small vertical slices, each captured as a task
 file under `$PLAN_DIR/{slug}/tasks/`.
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 ## Input
 
@@ -21,12 +20,6 @@ Read whichever of these exist under `$PLAN_DIR/{slug}/`:
   engineering contract.
 - `plan.md` — single combined doc covering both. Acceptance Criteria drive what
   each slice advances; Design / Migration are the engineering contract.
-
-Also read `$GLOSSARY_DIR/GLOSSARY.md` (and relevant sub-glossaries under
-`$GLOSSARY_DIR`) — use these terms verbatim in task names and descriptions.
-
-Every entry in the **Glossary Changes** section of the input doc(s) must be
-owned by the slice that introduces or changes the corresponding behavior.
 
 If the design is missing or contested, stop and send the user back to the
 relevant interview (`design-interview` or `plan-interview`) — do not invent
@@ -51,15 +44,13 @@ A good slice:
 
 Docs ship with the code that justifies them. A slice owns:
 
-- Glossary entries for any domain term it introduces, renames, or removes (apply
-  via `update-glossary`).
 - Updates to `design.md` / `prd.md` if implementation surfaces drift from the
   contract.
 - Any README, code example, or in-repo doc that references the behavior the
   slice changes.
 
-Don't bundle all glossary or doc work into a separate "docs" slice — that
-recreates the horizontal-slice problem.
+Don't bundle all doc work into a separate "docs" slice — that recreates the
+horizontal-slice problem.
 
 Avoid horizontal tasks like:
 
@@ -96,12 +87,10 @@ Before asking for approval, verify:
 - Every PRD user story is advanced by at least one slice (or is explicitly out
   of scope for this plan).
 - Every design component that needs new behavior appears in at least one slice.
-- Every entry in the prd.md / design.md **Glossary Changes** sections is owned
-  by exactly one slice (or is explicitly deferred).
 - The dependency graph is acyclic and every blocker exists in the table.
 
-List any uncovered stories, components, or glossary terms as Open Questions for
-the user rather than silently dropping them.
+List any uncovered stories or components as Open Questions for the user rather
+than silently dropping them.
 
 Ask the user:
 
@@ -153,8 +142,6 @@ Implement the ability to archive and unarchive notes.
 - [ ] An existing archived note can be unarchived.
 - [ ] An archived note no longer appears in the default notes list.
 - [ ] An unarchived note appears in the default notes list again.
-- [ ] `$GLOSSARY_DIR/GLOSSARY.md` defines **Archived note** (per design.md
-      Glossary Changes).
 ```
 
 ### Bad (Horizontal Slice)

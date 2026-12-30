@@ -12,16 +12,12 @@ independent from the model that wrote the code. Report only. Never edit code.
 
 > **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
-> **Glossary root:** `$GLOSSARY_DIR` env var (defaults to the project root).
-
 ## Input
 
 - **Task file** (required, first argument): the task to verify. Read it in full.
   Follow its **References** section and read every doc it cites (`prd.md` /
   `design.md` / `plan.md`). Read all `Blocked by` task files too. Their state
   matters for cross-task verification.
-- **Glossary**: read `$GLOSSARY_DIR/GLOSSARY.md` and any relevant
-  sub-glossaries.
 - **Diff range**. Use [Inspect](../vcs/ops/basics.md#inspect) for
   `pr <number>`, `range <revset>` or the current change by default.
 
@@ -65,11 +61,8 @@ for:
 
 Any match → gap.
 
-### Glossary and docs
+### Docs
 
-- Every term in the **Glossary Changes** sections of the docs the task
-  references that the task is supposed to own is present in
-  `$GLOSSARY_DIR/GLOSSARY.md` (or the relevant sub-glossary) with a definition.
 - `design.md` / `prd.md` cross-refs are updated if implementation diverged from
   the contract (look for divergence signals in the diff).
 - READMEs or in-repo examples that reference changed behavior are updated.
@@ -81,11 +74,6 @@ Any match → gap.
 - No `.only`, no `.skip`, no `xfail` without a documented condition.
 - Mocks only at system boundaries (no mocking the project's own modules).
 - At least one failure-mode test per mocked external boundary.
-
-### Naming
-
-- New module, function, and test names use `$GLOSSARY_DIR/GLOSSARY.md` terms
-  verbatim. Drift → gap (kick back to `update-glossary` or rename in place).
 
 ## Output
 
@@ -116,8 +104,6 @@ Each gap names exactly one kick-back skill. Common mappings:
 | Missing test for ticked AC            | `implement`                             |
 | AC unticked but task otherwise done   | `implement`                             |
 | Planning-artifact leakage             | `implement` (remove the reference)      |
-| Missing glossary term                 | `update-glossary`                       |
-| Glossary term drift in code names     | `update-glossary` (or rename in place)  |
 | Out-of-scope creep                    | `decompose` (slice was wrong-shaped)    |
 | Code contradicts referenced design    | `design-interview` (design has a gap)   |
 | Acceptance criteria contradict design | `plan-interview` / `prd-interview`      |

@@ -7,8 +7,7 @@ Omit optional sections entirely — do not leave empty headings.
 Leave the `linear` frontmatter as-is — `/linear-sync` fills it in. -->
 
 A concise description of this vertical slice. Describe the end-to-end behavior,
-not layer-by-layer implementation. Use `$GLOSSARY_DIR/GLOSSARY.md` terms
-verbatim.
+not layer-by-layer implementation.
 
 ## References
 
@@ -33,12 +32,10 @@ Example:
 - [ ] Criterion 1
 - [ ] Criterion 2
 - [ ] Criterion 3
-- [ ] Glossary / docs owned by this slice are updated (list each: e.g.
-      `$GLOSSARY_DIR/GLOSSARY.md` term **X**, `design.md` cross-ref, README
-      example).
+- [ ] Docs owned by this slice are updated (list each: e.g. `design.md`
+      cross-ref, README example).
 
-> Drop the docs criterion if the slice introduces no domain terms and touches no
-> doc surface.
+> Drop the docs criterion if the slice touches no doc surface.
 
 ## Rollout
 

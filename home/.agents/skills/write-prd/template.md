@@ -66,21 +66,3 @@ mitigation. Examples:
 - The new flow conflicts with {other feature}'s assumptions. Mitigation: …
 
 Engineering risks (scaling, migration, dependencies) belong in the design doc.
-
-## Glossary Changes
-
-Proposed additions, updates, and removals to `$GLOSSARY_DIR/GLOSSARY.md` that
-this PRD depends on. Carry forward any changes from `prd_interview.md` that
-haven't yet been applied, plus any new terms surfaced while drafting the PRD:
-
-### New term: **Term**
-
-A concise definition of the new term.
-
-### Updated term: **Term**
-
-The proposed change to the existing definition.
-
-### Removed term: **Term**
-
-Reason for removing the term.

@@ -25,8 +25,6 @@ sub-axis run as siblings.
 
 ### Naming
 
-- New module, function, class, and test names use the project's glossary terms
-  verbatim. Drift from glossary → finding.
 - Identifiers describe _what they are_ in domain terms, not _how they are
   implemented_ (`UserRepository` not `UserDBHelperImpl`).
 - Consistent case style with the rest of the codebase. Mixed conventions in the
@@ -65,8 +63,7 @@ sub-axis run as siblings.
 ## Severity calibration
 
 - **Critical**: a leaky interface or shallow module that locks the codebase into
-  a bad shape going forward, or naming drift that breaks the domain-glossary
-  contract.
+  a bad shape going forward.
 - **Major**: pass-through wrapper, layering violation, duplicated utility,
   inconsistent layout that future contributors will follow.
 - **Minor**: comment style, single naming nit, missing docstring on a non-public

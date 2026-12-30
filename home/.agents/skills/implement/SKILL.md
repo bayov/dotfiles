@@ -9,15 +9,10 @@ effort: high
 
 Implement a single task end-to-end using test-driven development.
 
-> **Glossary root:** `$GLOSSARY_DIR` env var (defaults to the project root if
-> unset).
-
 The task file is passed as the argument. Read it, then follow its **References**
-section to read the design contract it points to. Also read
-`$GLOSSARY_DIR/GLOSSARY.md` (and relevant sub-glossaries under `$GLOSSARY_DIR`)
-— use those terms verbatim in module, function, and test names. For each entry
-under the task's `Blocked by` section, read that task file and confirm its
-acceptance criteria are all checked.
+section to read the design contract it points to. For each entry under the
+task's `Blocked by` section, read that task file and confirm its acceptance
+criteria are all checked.
 
 The acceptance criteria are the source of truth for **what** ships. The
 referenced design doc is the source of truth for **how**. Don't relitigate
@@ -35,11 +30,6 @@ either; if implementation reveals a real gap, stop and kick back.
   invariant, a failure mode) → back to the interview that owns it.
 - The task itself is the wrong shape (too thick, too thin, wrong slice) → back
   to `decompose`.
-- A new domain term surfaces that isn't in `$GLOSSARY_DIR/GLOSSARY.md` and isn't
-  already listed under the **Glossary Changes** section of a referenced doc →
-  pause, agree on the term with the user, run `update-glossary` (or back to the
-  relevant interview if the term is load-bearing). Don't ship code naming a
-  concept the glossary doesn't.
 
 ## Process
 
@@ -125,7 +115,6 @@ Before declaring done:
   at least one edge case. If you can't run the UI, say so explicitly rather than
   claiming success.
 - Docs owed by this slice are updated in the same change:
-  - Glossary entries the slice owns — apply via `update-glossary`.
   - `design.md` / `prd.md` cross-references if implementation diverged from the
     contract (with user approval).
   - READMEs, code examples, or in-repo docs that reference the changed behavior.
@@ -189,8 +178,7 @@ in the wrong place; redesign before continuing.
 Work top-to-bottom. Don't skip; each item gates the next. Detail for each step
 lives in the sections above.
 
-- [ ] **Inputs read**: task, the docs it references, glossary, all `Blocked by`
-      tasks.
+- [ ] **Inputs read**: task, the docs it references, all `Blocked by` tasks.
 - [ ] **`.task-reference`** at repo root with the absolute task file path.
 - [ ] **Blockers complete**: every blocker's acceptance criteria are `[x]`.
 - [ ] **No kick-back trigger fires** (see _Stop and kick back when_).
@@ -206,9 +194,9 @@ lives in the sections above.
       skipped or `.only` tests.
 - [ ] **UI verified** in a browser (golden path + one edge case), or explicit
       "couldn't run UI" note.
-- [ ] **Docs updated in the same change**: glossary entries via
-      `update-glossary`; design.md/prd.md cross-refs (with user approval) if
-      behavior diverged; READMEs / examples that reference changed behavior.
+- [ ] **Docs updated in the same change**: design.md/prd.md cross-refs (with
+      user approval) if behavior diverged; READMEs / examples that reference
+      changed behavior.
 - [ ] **No planning artifact leakage**: no references to task files, design
       docs, PRDs, or plan files in code, tests, comments, or identifiers. Code
       reads as if written without planning artifacts.

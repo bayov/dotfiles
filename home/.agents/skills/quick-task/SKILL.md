@@ -9,8 +9,7 @@ disable-model-invocation: true
 For a change small enough to fit one vertical slice. Run a short interview, then
 write `$PLAN_DIR/{slug}/task.md`.
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 Interview the user relentlessly about every aspect of the task until you reach a
 shared understanding.
@@ -29,19 +28,6 @@ instead.
 - Riskiest behavior and how it will be tested (level + roughly what the test
   asserts).
 - Anything explicitly out of scope that a reader might expect.
-
-## Ubiquitous Language
-
-Read `$GLOSSARY_DIR/GLOSSARY.md` (and relevant sub-glossaries under
-`$GLOSSARY_DIR`) before drafting. Use those terms verbatim in the task
-description, acceptance criteria, and any test names you suggest.
-
-If a new domain term surfaces during the interview:
-
-- If it's a trivial rename or a term already covered → propose the glossary
-  delta inline and include it in the task's docs acceptance criterion.
-- If it's load-bearing (a new concept domain experts will use) → stop and route
-  to `plan-interview`. Don't invent ubiquitous language at this altitude.
 
 ## Cross-reference with code
 

@@ -8,8 +8,7 @@ effort: medium
 
 Produce a PRD (Product Requirements Document): `$PLAN_DIR/{slug}/prd.md`.
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 A PRD describes **what** is being built, **who** it's for, and **why** — at a
 level both product managers and engineers can read. Avoid discussing
@@ -18,13 +17,10 @@ choices).
 
 ## Input
 
-Before writing, read whichever of these exist:
+Before writing, read this if it exists:
 
-- `$GLOSSARY_DIR/GLOSSARY.md` (and relevant sub-glossaries under
-  `$GLOSSARY_DIR`) — the project's existing ubiquitous language. Use these terms
-  verbatim in the PRD.
-- `$PLAN_DIR/{slug}/prd_interview.md` — the alignment session's Q&A and proposed
-  glossary changes. Treat answers as authoritative; do not relitigate them.
+- `$PLAN_DIR/{slug}/prd_interview.md` — the alignment session's Q&A. Treat
+  answers as authoritative; do not relitigate them.
 
 ## Steps
 
@@ -35,6 +31,6 @@ Before writing, read whichever of these exist:
 2. Copy [template.md](./template.md) to `$PLAN_DIR/{slug}/prd.md` and fill out
    each section.
 
-3. Report any decision-relevant information from the inputs (interview Q&A,
-   glossary) that was omitted to meet the word limit, so the user can decide
-   whether to expand the doc or capture it elsewhere.
+3. Report any decision-relevant information from the interview Q&A that was
+   omitted to meet the word limit, so the user can decide whether to expand the
+   doc or capture it elsewhere.

@@ -19,11 +19,9 @@ the public interface — outcome, not implementation.
 
 - [ ] Criterion 1
 - [ ] Criterion 2
-- [ ] Glossary / docs owned by this change are updated (list each: e.g.
-      `$GLOSSARY_DIR/GLOSSARY.md` term **X**, README example).
+- [ ] Docs owned by this change are updated (list each: e.g. README example).
 
-> Drop the docs criterion if the change introduces no domain terms and touches
-> no doc surface.
+> Drop the docs criterion if the change touches no doc surface.
 
 ## Scope
 
@@ -40,26 +38,3 @@ ordering constraint, an open question with an owner. Skip otherwise — do not
 pad.
 
 > Omit this section if there is nothing load-bearing to record.
-
-## Glossary Changes
-
-Proposed additions, updates, and removals to `$GLOSSARY_DIR/GLOSSARY.md` that
-this plan depends on. Carry forward changes from `plan_interview.md` plus any
-new terms surfaced while drafting.
-
-Only include terms meaningful to domain experts. Internal technical names stay
-in this doc.
-
-### New term: **Term**
-
-A concise definition of the new term.
-
-### Updated term: **Term**
-
-The proposed change to the existing definition.
-
-### Removed term: **Term**
-
-Reason for removing the term.
-
-> Omit this section if there are no glossary changes.

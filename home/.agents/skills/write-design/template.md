@@ -128,25 +128,3 @@ trigger for resolving each.
 
 If an open question is load-bearing for the design, send it back through
 `design-interview` before implementation begins.
-
-## Glossary Changes
-
-Proposed additions, updates, and removals to `$GLOSSARY_DIR/GLOSSARY.md` that
-this design depends on. Carry forward any changes from `design_interview.md`
-that haven't yet been applied, plus any new terms surfaced while drafting the
-design.
-
-Only include terms meaningful to domain experts. Internal technical names
-(component names, private types) stay in this doc, not the glossary.
-
-### New term: **Term**
-
-A concise definition of the new term.
-
-### Updated term: **Term**
-
-The proposed change to the existing definition.
-
-### Removed term: **Term**
-
-Reason for removing the term.

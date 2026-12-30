@@ -36,16 +36,6 @@ Out of scope at this altitude:
 - Separate persona / user-story enumeration — one paragraph of context is
   enough.
 
-## Ubiquitous Language
-
-The project's ubiquitous language is defined in `GLOSSARY.md` files under
-`$GLOSSARY_DIR` (env var; defaults to the project root if unset). If a new
-domain term surfaces, propose it as a glossary change. If the user uses a term
-that conflicts with existing language, call it out.
-
-Don't couple glossary entries to implementation details. Only include terms
-meaningful to domain experts.
-
 ## During the session
 
 ### Cross-reference with code
@@ -88,17 +78,14 @@ inventing an answer.
 
 ## Persistence
 
-> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset). **Glossary
-> root:** `$GLOSSARY_DIR` env var (defaults to the project root if unset).
+> **Plan root:** `$PLAN_DIR` env var (defaults to `plan` if unset).
 
 `$PLAN_DIR/{slug}/plan_interview.md` is the session's source of truth —
-questions, answers, proposed glossary changes — so the session can be paused,
+questions and answers — so the session can be paused,
 resumed, and reviewed. Pick a short kebab-case `{slug}` that names the change.
 
-**Persist after every event.** Update `plan_interview.md` immediately after:
-
-- each user answer
-- each proposed glossary change
+**Persist after every event.** Update `plan_interview.md` immediately after
+each user answer.
 
 Write to `plan_interview.md` before asking the next question.
 
@@ -118,20 +105,4 @@ Additional question details (if needed).
 **Answer:**
 
 Answer details, including any follow-up questions that arose.
-
-## Proposed glossary changes
-
-### New term: **Term**
-
-A concise definition of the new term.
-
-### Updated term: **Term**
-
-The proposed change to the existing definition.
-
-### Removed term: **Term**
-
-Reason for removing the term.
 ```
-
-Only include the sections that apply.
