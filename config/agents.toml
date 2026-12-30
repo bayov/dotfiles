@@ -112,6 +112,10 @@ hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py codex"] }
 # Jira: the ChatGPT account's Atlassian app, as mcp__codex_apps__atlassian_*. One
 # ChatGPT login covers local and cloud, so no local plugin is needed.
 jira = "app"
+# Outlook mail and calendar: the ChatGPT account's apps, as
+# mcp__codex_apps__microsoft_outlook_*. They can also send and delete, so
+# config/AGENTS.md says to ask first.
+outlook = "app"
 
 [agents.cursor-local]
 product = "cursor"
