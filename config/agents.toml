@@ -82,6 +82,10 @@ denied_connectors = ["claude.ai Linear", "claude.ai Datadog", "claude.ai Datadog
 # WorktreeCreate/WorktreeRemove: EnterWorktree, `claude -w` and subagent
 # isolation lease full git clones from the `ws` pool instead of git worktrees.
 hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py"], WorktreeCreate = ["~/.local/bin/ws new --hook"], WorktreeRemove = ["~/.local/bin/ws done --hook"] }
+# Jira: the claude.ai Atlassian connector. One claude.ai login covers local and
+# cloud. It's not a CLI, because in cloud twg needs an API token and we can't
+# create one.
+jira = "connector"
 
 [agents.codex-local]
 product = "codex"
@@ -105,6 +109,9 @@ plugins = [
 # Datadog goes through `pup`. Remove the Datadog MCP from config.toml.
 mcp_servers = []
 hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py codex"] }
+# Jira: Codex has no Atlassian tools yet (tested 2026-12-30). Its catalog offers
+# an official "Atlassian" plugin, but it still has to be installed and logged in.
+jira = "pending"
 
 [agents.cursor-local]
 product = "cursor"
@@ -145,6 +152,9 @@ datadog = "network-secret"
 linear = "network-secret"
 # Slack: the claude.ai Slack connector reaches cloud sessions as mcp__Slack__*.
 slack = "connector"
+# Jira: the same claude.ai Atlassian connector and login as claude-local. Not a
+# CLI, because twg needs an API token here and we can't create one.
+jira = "connector"
 
 [agents.codex-cloud]
 product = "codex"
@@ -167,6 +177,9 @@ datadog = "http-secret"
 linear = "http-secret"
 # Slack: the account's Slack app reaches cloud chats as mcp__codex_apps__slack_*.
 slack = "app"
+# Jira: not tested. Atlassian has to be connected in ChatGPT first, see
+# codex-local.
+jira = "pending"
 
 # ---------------------------------------------------------------------------
 # Proactive agents (configured in their apps, nothing to link)

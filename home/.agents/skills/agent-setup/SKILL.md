@@ -114,6 +114,25 @@ it.
 | `terraform` | full | `fmt` and `validate` only |
 | `aws`, `kubectl`, `helm`, `psql` | prod access | **never**. Prod creds stay local. |
 
+### Jira
+
+Jira has no CLI here (checked 2026-12-30), so it goes through the claude.ai
+Atlassian connector.
+
+- `acli` says it will be deprecated in favour of `twg` (Teamwork Graph CLI).
+- `twg` reads `TWG_USER`, `TWG_TOKEN` and `TWG_SITE`. `TWG_SITE` must be the
+  cloud ID, because the hostname fails behind the Claude cloud proxy.
+- `twg` needs an API token, and we can't create one.
+
+Tested 2026-12-30, reading only:
+
+| Agent | Jira |
+|---|---|
+| Claude local | works, tools `mcp__claude_ai_Atlassian_MCP__*` |
+| Claude cloud | works, tools `mcp__Atlassian_MCP__*` |
+| Codex local | no Atlassian tools. The "Atlassian" plugin is in the catalog but not connected |
+| Codex cloud | not tested, needs Atlassian connected in ChatGPT |
+
 ## Per agent
 
 Vendor facts, read from the docs on the date in each file. **Unverified** means
