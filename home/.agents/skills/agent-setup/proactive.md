@@ -38,8 +38,18 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
 There's no built-in link. We run the `claude` CLI on the Mac and start sessions
 there, not in Claude cloud (decided 2026-12-30). A script can start and message
 cloud sessions, but can't list, read or archive them (see
-[cloud.md](cloud.md)). From a dot this needs local computer access, and is
-untested.
+[cloud.md](cloud.md)).
+
+From a dot this needs local computer access: its profile > Customize > Devices
+in the ChatGPT desktop app on that computer. The web page only lists the dot's
+own computer until then. Tested 2026-12-30:
+
+- A dot runs shell commands on the Mac directly. `cc-session list` worked.
+- `cc-session start` failed with EPERM on a `mkdir` in the home folder, because
+  the dot's shell is sandboxed.
+- Asked to run it through a local Codex task instead, the dot refused. It saw
+  that as a way around the block. Starting a session from a dot doesn't work
+  yet.
 
 Use `cc-session` (`pybayov/src/pybayov/cato/cc_session.py`), not `claude`:
 
