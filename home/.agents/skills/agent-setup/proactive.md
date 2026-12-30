@@ -27,6 +27,9 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
   webhook or API to trigger it.
 - Uses account plugins (GitHub, Gmail, Drive) and Slack as a channel. Local
   skills need a connected computer.
+- The dot's profile > Customize has its Email and Calendar connections, its own
+  Instructions, and Devices (seen 2026-12-30). Don't assume it reads
+  `config/AGENTS.md`.
 - Model: the docs name GPT-6.1 Terra. Effort isn't settable in the docs.
 - No zero data retention for dots or for tasks with local computer access.
 

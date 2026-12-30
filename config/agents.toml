@@ -189,6 +189,8 @@ linear = "http-secret"
 slack = "app"
 # Jira: the same ChatGPT Atlassian app and login as codex-local.
 jira = "app"
+# Outlook: the same ChatGPT Outlook apps and login as codex-local.
+outlook = "app"
 
 # ---------------------------------------------------------------------------
 # Proactive agents (configured in their apps, nothing to link)
@@ -201,7 +203,7 @@ role = "proactive"
 status = "candidate"
 # Runs Codex tasks in the codex-cloud environment above.
 uses = "codex-cloud"
-connectors = ["github", "slack"]
+connectors = ["github", "slack", "outlook-email", "outlook-calendar"]
 
 [agents.claude-duet]
 product = "claude"
