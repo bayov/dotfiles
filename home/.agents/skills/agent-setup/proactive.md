@@ -48,8 +48,12 @@ own computer until then. Tested 2026-12-30:
 - `cc-session start` failed with EPERM on a `mkdir` in the home folder, because
   the dot's shell is sandboxed.
 - Asked to run it through a local Codex task instead, the dot refused. It saw
-  that as a way around the block. Starting a session from a dot doesn't work
-  yet.
+  that as a way around the block. It refused again on 2026-12-31, after the
+  user approved that route in the dot's own Instructions. So a dot can watch
+  Claude sessions but not start them.
+- The dot has no sandbox or approval setting per computer, only on, off and
+  delete. Don't make `~/.claude` writable for sandboxed agents to fix this: it
+  holds Claude's settings and hooks, which run outside the sandbox.
 
 Use `cc-session` (`pybayov/src/pybayov/cato/cc_session.py`), not `claude`:
 
