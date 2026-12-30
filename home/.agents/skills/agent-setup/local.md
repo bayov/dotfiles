@@ -28,8 +28,8 @@ Read 2026-12-21.
 ## Codex CLI
 
 - Update with `npm i -g @openai/codex`. Log in with `codex login`.
-- `~/.codex` links to dotfiles. Only `AGENTS.md`, `config.toml` and
-  `hooks.json` are tracked.
+- `~/.codex` links to dotfiles. Only `AGENTS.md`, `config.toml`, `rules/` and
+  `hooks.json` are tracked. In `rules/`, only `cc-session.rules`.
 - `developer_instructions` in `config.toml` adds instructions after
   `AGENTS.md`. We use it for the local-only `config/AGENTS.local.md`, because
   Codex can't include a file. Check with `codex debug prompt-input`.

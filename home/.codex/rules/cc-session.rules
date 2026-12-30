@@ -1,0 +1,11 @@
+# Codex starts Claude sessions with `cc-session`. That writes to ~/.claude, which
+# the sandbox blocks, so this one command runs outside the sandbox without
+# asking. Don't allow `claude` itself: its flags can turn off Claude's own
+# permission checks.
+prefix_rule(
+    pattern = ["cc-session"],
+    decision = "allow",
+    justification = "Starts Claude sessions, which run under Claude's own permission checks",
+    match = ["cc-session list", "cc-session start fix-x --repo haka task"],
+    not_match = ["claude --bg task", "claude --dangerously-skip-permissions"],
+)

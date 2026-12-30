@@ -5,3 +5,5 @@
 !AGENTS.md
 !config.toml
 !hooks.json
+!rules/
+!rules/cc-session.rules

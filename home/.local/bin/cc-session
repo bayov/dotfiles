@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run Claude sessions from Codex or a dot. See pybayov/cato/cc_session.py.
+here=$(dirname "$(readlink -f "$0")")
+exec python3 "$here/../../../pybayov/src/pybayov/cato/cc_session.py" "$@"

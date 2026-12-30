@@ -15,3 +15,7 @@ user's own `~/workspaces/r*` workspaces. Personal repos (`~/dotfiles`,
 `~/notes`) push straight to `main`, so edit those in place.
 
 When the task's PRs are merged or closed, run the `done` skill.
+
+To hand a task to a Claude session from another agent, use `cc-session` (see
+`cc-session --help`), not `claude` directly. Run it as a plain command, with no
+pipes or redirects.

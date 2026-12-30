@@ -38,25 +38,28 @@ cloud sessions, but can't list, read or archive them (see
 [cloud.md](cloud.md)). From a dot this needs local computer access, and is
 untested.
 
-Tested from a plain shell on 2026-12-30:
+Use `cc-session` (`pybayov/src/pybayov/cato/cc_session.py`), not `claude`:
 
-- Start: `claude --bg --name <name> --model <model> "<task>"` in a trusted
-  clone. It prints a short id. In an untrusted one it fails (see
-  [local.md](local.md)).
-- List: `claude agents --json` (id, sessionId, cwd, name, status, state). Add
-  `--all` for finished background ones.
-- Read: `claude logs <id>` prints the raw terminal screen, which is hard to
-  parse. The transcript is cleaner:
-  `~/.claude/projects/<cwd with dashes>/<sessionId>.jsonl`.
-- Follow up: `claude stop <id>`, then `claude --bg --resume <full sessionId>
-  "<message>"`. Without the stop, a session that's still open is copied under a
-  new id, even when it's idle.
-- Clean up: `claude stop <id>`, then `claude rm <id>`. The transcript stays.
+- `start <name> --repo haka --tier light "<task>"` prints the session's id.
+  haka gets a `ws` pool clone, `notes` and `dotfiles` run in place. The tier
+  (search, light, default, hard) picks the model and effort.
+- `list`, `read <id>`, `send <id> "<message>"`, `stop <id>`, `remove <id>`.
+- `send`, `stop` and `remove` only work on sessions it started.
+- Sessions run in auto mode. One that waits for a permission shows up as
+  `blocked`, and only the user answers it (`claude attach <id>`).
 
-From Codex (`codex exec`, workspace-write sandbox, 2026-12-30): listing works.
-Starting fails with `EPERM` on `mkdir ~/.claude/jobs/<id>`, so it has to run
-outside the sandbox. [Codex rules](https://learn.chatgpt.com/codex/rules.md)
-can allow a command prefix. Don't assume a dot reads those local rules.
+Codex runs it outside its sandbox through
+[a rule](../../../.codex/rules/cc-session.rules), because the sandbox blocks
+writes to `~/.claude`. The full cycle passed from a shell and from `codex exec`
+on 2026-12-30. Don't assume a dot reads those local rules.
+
+What we learned about `claude --bg` that day:
+
+- `claude stop` returns before the process is gone. A `--bg --resume` right
+  after it copies the session under a new id. `cc-session` waits.
+- `claude logs` prints the raw terminal screen. The answers are in
+  `~/.claude/projects/*/<sessionId>.jsonl`.
+- In an untrusted clone it fails (see [local.md](local.md)).
 
 ## Claude Duet
 
