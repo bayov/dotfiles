@@ -103,6 +103,10 @@ Docs: [environments](https://code.claude.com/docs/en/cloud-environments.md),
 ### Using it
 
 - Start from the terminal: `claude --cloud "<prompt>"` (one repo).
+- Connectors: a session started at claude.ai/code gets the ones switched on
+  under "+" > Plugins, as `mcp__<Name>__*` (Slack, Atlassian, Microsoft 365).
+  Two sessions started with `claude --cloud` got none of them (seen 2026-12-30),
+  so start from the web page when the task needs one.
 - Bring a session back to local: `claude --teleport` or `/teleport`. Needs a
   clean working copy and the branch pushed.
 - Scheduled tasks get all claude.ai connectors and push only `claude/...`

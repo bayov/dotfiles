@@ -31,6 +31,9 @@ Read 2026-12-21.
   user scope live in `~/.claude.json`, project scope in the repo's `.mcp.json`.
 - claude.ai plugins and connectors sync from the account into
   `~/.claude/plugins/synced/`. Turn them on or off at claude.ai.
+- A connector can also be off for one folder: `disabledMcpServers` under that
+  folder in `~/.claude.json`. `claude mcp list` then says "Disabled for this
+  project". Run it in the folder you're checking.
 
 ## Codex CLI
 

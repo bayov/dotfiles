@@ -86,6 +86,10 @@ hooks = { UserPromptSubmit = ["~/.claude/jj-op-snapshot.py"], WorktreeCreate = [
 # cloud. It's not a CLI, because in cloud twg needs an API token and we can't
 # create one.
 jira = "connector"
+# Outlook mail and calendar: the claude.ai Microsoft 365 connector. It also has
+# Teams, SharePoint and OneDrive, and it can send and delete, so config/AGENTS.md
+# says to ask first.
+outlook = "connector"
 
 [agents.codex-local]
 product = "codex"
@@ -159,6 +163,8 @@ slack = "connector"
 # Jira: the same claude.ai Atlassian connector and login as claude-local. Not a
 # CLI, because twg needs an API token here and we can't create one.
 jira = "connector"
+# Outlook: the same claude.ai Microsoft 365 connector and login as claude-local.
+outlook = "connector"
 
 [agents.codex-cloud]
 product = "codex"
