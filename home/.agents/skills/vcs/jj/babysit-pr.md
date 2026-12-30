@@ -24,8 +24,8 @@ unresolved **bot** thread ([Codex reviews](codex-reviews.md)).
 
 - A [draft](basics.md#drafts) is never done. GitHub won't merge it and Codex
   won't review it. Get CI green and handle the comments first. Then mark it
-  ready when basics says so and keep looping. If the PRs below it still need
-  changes, report that and stop.
+  ready per basics and keep looping. If something there needs the user or a
+  lower PR first, report that and stop.
 - Codex mid-review (👀, or latest review on an older commit) → **not done**;
   wait and re-poll, like CI in flight. Never declare done off a stale reaction.
 - Any unresolved **bot** thread in the §5 list → actionable; continue. A

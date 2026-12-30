@@ -65,5 +65,5 @@ Check the parent with
 
 ## 5. Output
 
-- The PR URL, and that it's a draft.
+- The PR URL, and whether it's still a [draft](basics.md#drafts) or ready.
 - One sentence about the created or resolved Linear issue.

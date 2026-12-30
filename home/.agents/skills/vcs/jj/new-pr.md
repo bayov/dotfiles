@@ -63,5 +63,5 @@ bookmarked PR, which will make the new PR a **stacked PR**. Follow
 
 ## 5. Output
 
-- The PR URL, and that it's a draft.
+- The PR URL, and whether it's still a [draft](basics.md#drafts) or ready.
 - Single sentence summary about the created/resolved Linear issue.

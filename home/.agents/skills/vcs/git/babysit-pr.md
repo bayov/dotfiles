@@ -21,8 +21,8 @@ checking it. Confirm the SHA hasn't changed before stopping.
 
 - A [draft](basics.md#drafts) is never done. GitHub won't merge it and Codex
   won't review it. Get CI green and handle the comments first. Then mark it
-  ready when basics says so and keep looping. If the PRs below it still need
-  changes, report that and stop.
+  ready per basics and keep looping. If something there needs the user or a
+  lower PR first, report that and stop.
 - Done when `draft == false`, `mergeable == true`, `mergeable_state == "clean"`, CI is green,
   Codex finished on this head and no bot thread is open.
 - 👀 or only an old verdict means wait. A `COMMENTED` review on HEAD

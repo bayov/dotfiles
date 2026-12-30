@@ -40,10 +40,23 @@ Open every PR as a draft. Codex reviews ready PRs again on most pushes, and
 those reviews are paid from our Codex credits. It skips drafts. CI runs on
 drafts too, so nothing else changes while we work.
 
-Mark a PR ready once CI is green on its head and we don't plan more changes to
-it or to the PRs below it in the stack, because restacking pushes it again. Do
-it right away when the user asks for a ready PR. Never turn a ready PR back into
-a draft on your own, because reviewers may already be on it.
+You decide when a PR is ready, so don't ask the user. Check it each time you
+finish work on a PR, and wait for CI if it's still running. Mark the PR ready
+when all of these hold:
+
+- CI is green on its head.
+- You read the whole PR diff again and don't plan more changes to it.
+- No open comment still needs a code change or an answer from the user.
+- Every PR below it in the stack is ready or merged. Changing a lower PR pushes
+  this one again, so go from the bottom up. The lower PRs don't have to be
+  merged first.
+
+When one of these doesn't hold and you can't fix it, leave the draft and tell
+the user what it's waiting for. Tell them which PRs you marked ready too.
+
+When the user asks for a ready PR, mark it right away. A ready PR stays ready
+while you fix review comments. Never turn it back into a draft on your own,
+because reviewers may already be on it.
 
 REST can't mark a PR ready:
 
