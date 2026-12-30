@@ -30,18 +30,33 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
 - Model: the docs name GPT-6.1 Terra. Effort isn't settable in the docs.
 - No zero data retention for dots or for tasks with local computer access.
 
-### Reaching Claude Code from a dot
+### Reaching Claude Code from a dot or Codex
 
-There's no built-in link. The only path is local computer access running the
-`claude` CLI on that computer (untested, 2026-12-27):
+There's no built-in link. We run the `claude` CLI on the Mac and start sessions
+there, not in Claude cloud (decided 2026-12-30). A script can start and message
+cloud sessions, but can't list, read or archive them (see
+[cloud.md](cloud.md)). From a dot this needs local computer access, and is
+untested.
 
-- `claude agents --json`: active local sessions, interactive and background,
-  with id, cwd, name and state. Add `--all` for finished background ones.
-- `claude logs <id>`: a background session's recent output.
-- `claude --bg "<task>"`: start a background session. `claude --bg --resume
-  <id> "<message>"` continues one.
-- `claude --cloud "<task>"` (with `--environment <id>`): start a cloud session.
-  Listing cloud sessions from the CLI is **unverified**.
+Tested from a plain shell on 2026-12-30:
+
+- Start: `claude --bg --name <name> --model <model> "<task>"` in a trusted
+  clone. It prints a short id. In an untrusted one it fails (see
+  [local.md](local.md)).
+- List: `claude agents --json` (id, sessionId, cwd, name, status, state). Add
+  `--all` for finished background ones.
+- Read: `claude logs <id>` prints the raw terminal screen, which is hard to
+  parse. The transcript is cleaner:
+  `~/.claude/projects/<cwd with dashes>/<sessionId>.jsonl`.
+- Follow up: `claude stop <id>`, then `claude --bg --resume <full sessionId>
+  "<message>"`. Without the stop, a session that's still open is copied under a
+  new id, even when it's idle.
+- Clean up: `claude stop <id>`, then `claude rm <id>`. The transcript stays.
+
+From Codex (`codex exec`, workspace-write sandbox, 2026-12-30): listing works.
+Starting fails with `EPERM` on `mkdir ~/.claude/jobs/<id>`, so it has to run
+outside the sandbox. [Codex rules](https://learn.chatgpt.com/codex/rules.md)
+can allow a command prefix. Don't assume a dot reads those local rules.
 
 ## Claude Duet
 
