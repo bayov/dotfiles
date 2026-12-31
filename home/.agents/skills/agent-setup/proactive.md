@@ -47,10 +47,15 @@ own computer until then. Tested 2026-12-30:
 - A dot runs shell commands on the Mac directly. `cc-session list` worked.
 - `cc-session start` failed with EPERM on a `mkdir` in the home folder, because
   the dot's shell is sandboxed.
-- Asked to run it through a local Codex task instead, the dot refused. It saw
-  that as a way around the block. It refused again on 2026-12-31, after the
-  user approved that route in the dot's own Instructions. So a dot can watch
-  Claude sessions but not start them.
+- Through a Codex task it fails the same way (2026-12-31). A "local" task that a
+  dot starts runs in ChatGPT's cloud and attaches to the Mac ("Environment
+  Management"). It leaves no session file in `~/.codex/sessions` and ran at
+  medium effort, not our default. So it doesn't seem to read our
+  `~/.codex/config.toml` or rules, and the `cc-session` rule didn't apply.
+- The task was in "Ask for approval" mode, but was told to stop on a block.
+  Letting it ask the user to approve the command is untested.
+- The dot first refused the Codex route as a way around the block. It agreed
+  after the user explained that the route is separate and approved.
 - The dot has no sandbox or approval setting per computer, only on, off and
   delete. Don't make `~/.claude` writable for sandboxed agents to fix this: it
   holds Claude's settings and hooks, which run outside the sandbox.
