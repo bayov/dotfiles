@@ -69,6 +69,11 @@ own computer until then. Tested 2026-12-30:
   one task, not read results or send messages. The saved prompt must say to act
   on the text, because Claude gets it marked as untrusted. Runs use the owner's
   account and usage, and get all their connectors unless some are removed.
+- A dot has no env vars or secrets of its own (checked its profile and the docs,
+  2026-12-31). Customize > Passwords is only for website logins. Codex cloud
+  environments do have HTTP secrets, so keep the token there and let the dot
+  start a Codex cloud task that calls the trigger. **Unverified** that a task
+  started by a dot gets the environment's secrets.
 - Another route is tagging `@Claude` in Slack. A Claude organization owner has to
   turn it on per channel. Untested from a dot.
 
