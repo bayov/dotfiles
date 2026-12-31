@@ -204,7 +204,7 @@ role = "proactive"
 status = "candidate"
 # Runs Codex tasks in the codex-cloud environment above.
 uses = "codex-cloud"
-connectors = ["github", "slack", "outlook-email", "outlook-calendar"]
+connectors = ["github", "slack", "atlassian", "outlook-email", "outlook-calendar"]
 
 [agents.claude-duet]
 product = "claude"
