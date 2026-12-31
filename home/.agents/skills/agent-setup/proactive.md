@@ -35,8 +35,12 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
 - As a secretary (dry run 2026-12-31): it read mail, calendar, Slack, Jira and
   GitHub in one go and took about 4 minutes. It says it can run a scheduled
   brief, deliver it here or as a Slack DM, watch for new messages, draft mail and
-  create events. Those are its own claims, not tested. By default it creates
-  private calendar events without a second confirmation when asked.
+  create events. Those are its own claims, not tested. By default it asks before
+  it sends mail or contacts others, but creates private calendar events right
+  away. So its Instructions only add a rule for calendar changes. Don't repeat
+  what it already does by default.
+- Schedules: ask for one in its chat. It then shows under its profile >
+  Activity (2026-12-31).
 - Model: the docs name GPT-6.1 Terra. Effort isn't settable in the docs.
 - No zero data retention for dots or for tasks with local computer access.
 
