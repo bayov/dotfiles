@@ -163,15 +163,16 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   (`gh pr list`) and `git push` all work, unlike Claude cloud (2026-12-23).
 - Apps connected in ChatGPT reach cloud chats as `mcp__codex_apps__*`. Slack,
   Atlassian and Outlook work (2026-12-30). Other MCP servers there are **unverified**.
-- Environment `haka` (2026-12-23): the 4 haka repos, unrestricted network,
+- Environment `haka` (2026-12-31): `haka` and `frontend`, unrestricted network,
   HTTP secret `DD_ACCESS_TOKEN` (the Datadog PAT, domain `api.datadoghq.com`)
   and env `DD_SITE`. The program gets a placeholder in the env var with the
   secret's key, and the proxy swaps in the real value.
 - `repository_access_denied` at chat start means Codex can't open one of the
   environment's repos. Then no command runs at all, but connected apps still
   work. Look for "Unknown repository" in Settings > Codex Cloud > the
-  environment. Seen on `haka` 2026-12-31 for two repos the user's own GitHub
-  account can still open.
+  environment. Seen on `haka` 2026-12-31 for `haka-infra` and `haka-gitops`,
+  which the user's own GitHub account can still open. We removed both from the
+  environment, and it started again right after Save.
 - Settings > Codex Cloud > Personal vault holds your own env vars and network
   secrets for all cloud environments (seen 2026-12-31, not used yet).
 - Creating an environment starts a setup chat that drafts an install script
