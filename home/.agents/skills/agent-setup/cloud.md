@@ -167,6 +167,13 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   HTTP secret `DD_ACCESS_TOKEN` (the Datadog PAT, domain `api.datadoghq.com`)
   and env `DD_SITE`. The program gets a placeholder in the env var with the
   secret's key, and the proxy swaps in the real value.
+- `repository_access_denied` at chat start means Codex can't open one of the
+  environment's repos. Then no command runs at all, but connected apps still
+  work. Look for "Unknown repository" in Settings > Codex Cloud > the
+  environment. Seen on `haka` 2026-12-31 for two repos the user's own GitHub
+  account can still open.
+- Settings > Codex Cloud > Personal vault holds your own env vars and network
+  secrets for all cloud environments (seen 2026-12-31, not used yet).
 - Creating an environment starts a setup chat that drafts an install script
   and startup instructions. Review its draft before "Save and publish". Edits
   in the side panel conflict with an unsaved draft, so publish or discard first.
