@@ -35,6 +35,17 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
 
 ### Reaching Claude Code from a dot or Codex
 
+**We don't do this (decided 2026-12-31).** Dot and Codex stay separate from
+Claude. Coding goes to Claude: they give the user a prompt to copy (see "Coding
+goes to Claude" in `config/AGENTS.md`, and the dot's own Instructions). The rest
+of this section is what we tried, in case we want it later.
+
+- The dot can't use claude.ai in its own browser: a Cloudflare "Verify you are
+  human" check comes before the login page. It's there to keep bots out, so
+  don't pass it for the dot.
+- No outside tool can read a Claude cloud session. A trigger only starts one,
+  and `claude -p --cloud <id>` only sends a message.
+
 There's no built-in link. We run the `claude` CLI on the Mac and start sessions
 there, not in Claude cloud (decided 2026-12-30). A script can start and message
 cloud sessions, but can't list, read or archive them (see
