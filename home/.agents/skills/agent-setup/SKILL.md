@@ -121,7 +121,7 @@ it.
 | `ws` | leases pool clones in `~/workspaces/pool` | not used, each session has its own clone |
 | `pup` (Datadog) | Personal Access Token from the keychain item `datadog-pat`, exported as `DD_ACCESS_TOKEN` by fish. Expires yearly. Fallback: `pup auth login`, kept in `~/.config/pup` so the Codex sandbox can read it | The same PAT as a network secret (`Authorization: Bearer`, host `api.datadoghq.com`). Env vars `DD_SITE=datadoghq.com` and `DD_ACCESS_TOKEN=proxy-injected`, so pup sends the header |
 | `lq` (Linear) | Token in `~/.config/linear` | Claude: network secret on `api.linear.app` (header `Authorization`, empty prefix, because Linear wants the raw key) plus env `LINEAR_API_KEY=proxy-injected`. Codex: HTTP secret `LINEAR_API_KEY` for `api.linear.app` |
-| `terraform` | installed | not installed |
+| `terraform` | installed | Codex: installed by the environment's install script, without prod credentials, so `fmt` and `validate` only. Claude: our bootstrap doesn't install it |
 | `aws`, `kubectl`, `helm`, `psql` | prod access | **never**. Prod creds stay local. |
 
 ### Jira

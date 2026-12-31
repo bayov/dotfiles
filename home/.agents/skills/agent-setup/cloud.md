@@ -192,7 +192,9 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   Slash-only skills are listed by name only, to keep it short.
 - Plain "Save" in the environment page doesn't rerun the install. Use "..." >
   "Continue setup", let the setup chat rerun the install, then "Save and
-  publish". `/workspace` stays between installs.
+  publish". `/workspace` stays between installs. Tell the chat to run the script
+  in place and that it may update `/workspace/.dotfiles`. Told to "change nothing
+  in the repositories", it ran from temporary copies instead (2026-12-31).
 - The Start skill reaches the setup chat. A normal chat didn't see it (2026-12-23),
   so it holds no instructions the agent must follow. Put those in
   `/workspace/AGENTS.md`.

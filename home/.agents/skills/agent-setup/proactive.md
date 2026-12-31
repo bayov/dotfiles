@@ -15,8 +15,10 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
 - Its tasks count toward Codex limits.
 - Setup: create a dot in the ChatGPT desktop app, connect GitHub, point it at a
   Codex cloud environment, add schedules (for example a morning PR check).
-- Keep local computer access and saved logins off until the security page is
-  read.
+- Keep local computer access and saved logins off. Our dot's access to the Mac
+  was on for tests and has been off since 2026-12-31, because locally we only use
+  Claude. To turn it back on: the dot's profile > Customize > Devices, which also
+  works on the web once the Mac was connected.
 - Local computer access (read 2026-12-27,
   [computers and apps](https://learn.chatgpt.com/codex/dots/computers-and-apps)):
   opt-in per computer from the dot profile. The computer must stay online with

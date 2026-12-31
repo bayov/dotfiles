@@ -46,13 +46,13 @@ How each one logs in is in [SKILL.md](SKILL.md#clis).
 | `pup` (Datadog) | ✅ | ✅ | ✅ | 🟡 the token works through Codex cloud |
 | `lq` (Linear) | ✅ | ✅ | ✅ | 🟡 through Codex cloud |
 | `aws`, `kubectl`, production DB | ✅ | ❌ on purpose | ❌ on purpose | ❌ on purpose |
-| `terraform` | 🟡 | ❌ | ❌ | ❌ |
+| `terraform` | 🟡 | ❌ | 🟡 installed, no prod credentials | ❌ |
 | `ws` (repo clones) | ✅ | not needed | not needed | not needed |
 
 ## Instructions and skills
 
 | | Claude local | Claude cloud | Codex cloud | Dot |
 |---|---|---|---|---|
-| Global instructions | ✅ | ✅ | older version until its setup is rerun | only its own short rule |
+| Global instructions | ✅ | ✅ | ✅ | only its own short rule |
 | Personal skills | ✅ | ✅ | ✅ | ❌ |
 | Production skills | ✅ | ❌ on purpose | ❌ on purpose | ❌ on purpose |
