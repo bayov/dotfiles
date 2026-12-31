@@ -32,6 +32,11 @@ Docs: [dots](https://learn.chatgpt.com/codex/dots),
 - The dot's profile > Customize has its Email and Calendar connections, its own
   Instructions, and Devices (seen 2026-12-30). Don't assume it reads
   `config/AGENTS.md`.
+- As a secretary (dry run 2026-12-31): it read mail, calendar, Slack, Jira and
+  GitHub in one go and took about 4 minutes. It says it can run a scheduled
+  brief, deliver it here or as a Slack DM, watch for new messages, draft mail and
+  create events. Those are its own claims, not tested. By default it creates
+  private calendar events without a second confirmation when asked.
 - Model: the docs name GPT-6.1 Terra. Effort isn't settable in the docs.
 - No zero data retention for dots or for tasks with local computer access.
 

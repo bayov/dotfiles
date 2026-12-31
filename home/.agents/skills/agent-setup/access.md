@@ -29,7 +29,7 @@ has to add the other two to the app, then we add them to the Codex environment
 | Integration | Claude local | Claude cloud | Codex cloud | Dot |
 |---|---|---|---|---|
 | Slack | ✅ | ✅ | ✅ | ✅ |
-| Outlook mail and calendar | ✅ | ✅ | ✅ | 🟡 shows as connected |
+| Outlook mail and calendar | ✅ | ✅ | ✅ | ✅ |
 | Jira | ✅ | ✅ | ✅ | ✅ |
 | Browser | ✅ the user's Chrome | ❌ | ❌ | ✅ its own |
 
@@ -37,7 +37,8 @@ In Claude cloud, Slack, Outlook and Jira only work in sessions started at
 claude.ai/code, not from the terminal.
 
 Dot uses the ChatGPT account's connected apps (GitHub, Slack, Atlassian), so an
-app connected there needs no setup in Dot. Tested reading only.
+app connected there needs no setup in Dot. Tested reading only. Slack includes
+DMs and private channels.
 
 ## CLIs
 
