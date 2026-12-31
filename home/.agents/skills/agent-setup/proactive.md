@@ -60,6 +60,18 @@ own computer until then. Tested 2026-12-30:
   delete. Don't make `~/.claude` writable for sandboxed agents to fix this: it
   holds Claude's settings and hooks, which run outside the sandbox.
 
+- The dot also has its own cloud computer, which works with the Mac off. It can
+  reach `api.anthropic.com` (tested 2026-12-31 without a token, got a 404). So it
+  could start a Claude cloud task through the task's API trigger. Not built yet.
+- The API trigger ([docs](https://code.claude.com/docs/en/routines.md), read
+  2026-12-31, research preview): `POST .../routines/<id>/fire` with a token and
+  the task as `text`. It returns the session's URL. The token can only start that
+  one task, not read results or send messages. The saved prompt must say to act
+  on the text, because Claude gets it marked as untrusted. Runs use the owner's
+  account and usage, and get all their connectors unless some are removed.
+- Another route is tagging `@Claude` in Slack. A Claude organization owner has to
+  turn it on per channel. Untested from a dot.
+
 Use `cc-session` (`pybayov/src/pybayov/cato/cc_session.py`), not `claude`:
 
 - `start <name> --repo haka --tier light "<task>"` prints the session's id.
