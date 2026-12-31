@@ -173,6 +173,9 @@ Docs: [cloud](https://learn.chatgpt.com/codex/cloud),
   environment. Seen on `haka` 2026-12-31 for `haka-infra` and `haka-gitops`,
   which the user's own GitHub account can still open. We removed both from the
   environment, and it started again right after Save.
+- The environment's Repositories > Manage picker lists every repo that Codex's
+  GitHub app covers. For `cato-aisecurity` that's only `haka` (2026-12-31). Only
+  an org admin can add more, in the org's GitHub settings, under GitHub Apps.
 - Settings > Codex Cloud > Personal vault holds your own env vars and network
   secrets for all cloud environments (seen 2026-12-31, not used yet).
 - Creating an environment starts a setup chat that drafts an install script

@@ -94,7 +94,8 @@ outlook = "connector"
 [agents.codex-local]
 product = "codex"
 where = "local"
-role = "primary-candidate"
+role = "worker"
+status = "not-used"  # archived 2026-12-31, locally we only use Claude
 instructions = ["~/.codex/AGENTS.md"]
 skills = ["~/.agents/skills"]
 # Git-ignored (unlike ~/.agents/skills, which is a folder in this repo).

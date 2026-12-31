@@ -10,11 +10,20 @@ instructions and skills, and only the MCP servers, plugins and connectors we
 chose for it. Local agents also get the local-only instructions and skills (the
 `ws` clone pool), and cloud agents don't.
 
-## Keep all four in sync
+## Which agents we use
 
-We run Claude Code and Codex, each local and cloud. Every change goes to all
-four, or `agents.toml` says why one is left out (for example, prod creds stay
-local). Then test it in each environment it applies to.
+Claude Code on the Mac, Claude Code cloud, and Codex cloud with Dot. Codex on
+the Mac is archived (2026-12-31): its config stays in the repo, but don't set
+anything up for it.
+
+[access.md](access.md) has a table of every repo, integration and CLI, and which
+agents can use it. Read it before you say what an agent can or can't do.
+
+## Keep them in sync
+
+Every change goes to each agent we use, or `agents.toml` says why one is left
+out (for example, prod creds stay local). Then test it in each environment it
+applies to, and update [access.md](access.md).
 
 ## The files
 
@@ -63,7 +72,8 @@ needs them.
 3. Run `/opt/homebrew/bin/python3 ~/dotfiles/dev/agent-doctor.py` and fix what
    it reports. It needs Python 3.11 or newer for `tomllib`, and the system
    `python3` on macOS is 3.9. In cloud the bootstrap runs it with `python3`.
-4. When you learned a new vendor fact, update the matching file below.
+4. When access changed, update [access.md](access.md). When you learned a new
+   vendor fact, update the matching file below.
 5. Commit and push dotfiles when the user has said to do that proactively.
    Otherwise they run `/cm`.
 
@@ -111,7 +121,7 @@ it.
 | `ws` | leases pool clones in `~/workspaces/pool` | not used, each session has its own clone |
 | `pup` (Datadog) | Personal Access Token from the keychain item `datadog-pat`, exported as `DD_ACCESS_TOKEN` by fish. Expires yearly. Fallback: `pup auth login`, kept in `~/.config/pup` so the Codex sandbox can read it | The same PAT as a network secret (`Authorization: Bearer`, host `api.datadoghq.com`). Env vars `DD_SITE=datadoghq.com` and `DD_ACCESS_TOKEN=proxy-injected`, so pup sends the header |
 | `lq` (Linear) | Token in `~/.config/linear` | Claude: network secret on `api.linear.app` (header `Authorization`, empty prefix, because Linear wants the raw key) plus env `LINEAR_API_KEY=proxy-injected`. Codex: HTTP secret `LINEAR_API_KEY` for `api.linear.app` |
-| `terraform` | full | `fmt` and `validate` only |
+| `terraform` | installed | not installed |
 | `aws`, `kubectl`, `helm`, `psql` | prod access | **never**. Prod creds stay local. |
 
 ### Jira
@@ -125,20 +135,14 @@ Atlassian connector, and Codex through the Atlassian app in ChatGPT
   cloud ID, because the hostname fails behind the Claude cloud proxy.
 - `twg` needs an API token, and we can't create one.
 
-Tested 2026-12-30, reading only:
-
-| Agent | Jira |
-|---|---|
-| Claude local | works, tools `mcp__claude_ai_Atlassian_MCP__*` |
-| Claude cloud | works, tools `mcp__Atlassian_MCP__*` |
-| Codex local | works, tools `mcp__codex_apps__atlassian_*`, no local plugin needed |
-| Codex cloud | works, same tools as local |
+Tool names: `mcp__claude_ai_Atlassian_MCP__*` in Claude local,
+`mcp__Atlassian_MCP__*` in Claude cloud, `mcp__codex_apps__atlassian_*` in Codex.
 
 ## Per agent
 
 Vendor facts, read from the docs on the date in each file. **Unverified** means
 the docs didn't confirm it.
 
-- [local.md](local.md): Claude Code, Codex CLI, Cursor.
+- [local.md](local.md): Claude Code, Codex CLI (archived), Cursor.
 - [cloud.md](cloud.md): the bootstrap, Claude Code cloud, Codex cloud.
 - [proactive.md](proactive.md): OpenAI dots, Claude Duet.
